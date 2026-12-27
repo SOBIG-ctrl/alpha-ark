@@ -5,3 +5,10 @@ iter 3 band band_bonus seats 200 R 18.494 hcDmg 0.3490 faDmg 0.3530 steps 57697 
 iter 4 band band_bonus seats 200 R 18.744 hcDmg 0.3537 faDmg 0.3476 steps 59712 pl -0.0072 vl 0.004 ev 0.310 ent 0.795 kl 0.0099 klBC 0.026 clip 0.092
 iter 5 band band_bonus seats 200 R 18.902 hcDmg 0.3648 faDmg 0.3598 steps 58946 pl 0.0008 vl 0.004 ev 0.313 ent 0.781 kl 0.0086 klBC 0.040 clip 0.088
 iter 6 band band_bonus seats 200 R 17.893 hcDmg 0.3334 faDmg 0.3260 steps 58319 pl 0.0028 vl 0.005 ev 0.354 ent 0.787 kl 0.0077 klBC 0.045 clip 0.079
+iter 7 band band_bonus seats 200 R 18.774 hcDmg 0.3545 faDmg 0.3544 steps 59806 pl -0.0047 vl 0.004 ev 0.351 ent 0.772 kl 0.0076 klBC 0.056 clip 0.075
+iter 8 band band_bonus seats 200 R 18.699 hcDmg 0.3630 faDmg 0.3510 steps 58140 pl -0.0008 vl 0.005 ev 0.311 ent 0.768 kl 0.0064 klBC 0.065 clip 0.068
+iter 9 band band_bonus seats 200 R 18.165 hcDmg 0.3432 faDmg 0.3594 steps 58027 pl -0.0070 vl 0.006 ev 0.294 ent 0.751 kl 0.0053 klBC 0.073 clip 0.071
+iter 10 band band_bonus seats 200 R 18.113 hcDmg 0.3327 faDmg 0.3484 steps 58484 pl 0.0017 vl 0.005 ev 0.277 ent 0.752 kl 0.0079 klBC 0.080 clip 0.069
+iter 11 band band_bonus seats 200 R 18.192 hcDmg 0.3355 faDmg 0.3592 steps 59701 pl 0.0022 vl 0.004 ev 0.373 ent 0.751 kl 0.0064 klBC 0.083 clip 0.067
+iter 12 band band_bonus seats 200 R 18.336 hcDmg 0.3521 faDmg 0.3591 steps 59275 pl -0.0010 vl 0.005 ev 0.344 ent 0.737 kl 0.0047 klBC 0.100 clip 0.061
+iter 13 band band_bonus seats 200 R 18.499 hcDmg 0.3556 faDmg 0.3619 steps 59037 pl -0.0100 vl 0.005 ev 0.441 ent 0.735 kl 0.0069 klBC 0.107 clip 0.070
