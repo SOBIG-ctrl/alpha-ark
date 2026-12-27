@@ -1,0 +1,1 @@
+{"out":"/home/user/alpha-ark/runs/roles_b2-swap/all","mode":"policy","games":800,"errors":0,"N":212525,"K":8044251,"D":2350,"R":19.764,"median":20,"dmg":724.615,"surv":5.752,"sec":288,"dead":0.005,"faWin":0.985,"hidden":0.985,"hcClear":0.98,"fa":0.9934,"hc":0.983,"gen":{"picks":11912,"changed":11758,"applied":11758,"fallback":0,"errors":0},"diy5":0.54,"diy6":0,"diyNone":0.46}
