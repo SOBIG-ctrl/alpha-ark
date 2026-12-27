@@ -63,4 +63,18 @@ class Patch(unittest.TestCase):
         with self.assertRaises(SystemExit): T.patch_source('COOP_BANDS = []', ['band_amiya'], {})
 
 
+class Calibrate(unittest.TestCase):
+    def test_value_head_follows_the_returns(self):
+        import numpy as np, torch
+        head = torch.nn.Sequential(torch.nn.Linear(3, 4), torch.nn.GELU(), torch.nn.Linear(4, 1)); x = torch.randn(500, 3)
+        v = head(x)[:, 0].detach().numpy(); a, c = T.fit_value(v, 0.2 * v + 0.9)
+        T.scale_head(head[2], a, c)
+        np.testing.assert_allclose(head(x)[:, 0].detach().numpy(), 0.2 * v + 0.9, atol=1e-4)
+
+    def test_a_value_against_the_returns_keeps_a_small_slope(self):
+        import numpy as np
+        v = np.linspace(3, 5, 100); a, c = T.fit_value(v, 6 - v)
+        self.assertEqual(a, T.MIN_SLOPE); self.assertAlmostEqual(float(np.mean(a * v + c)), 2.0)
+
+
 if __name__ == '__main__': unittest.main()

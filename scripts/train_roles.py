@@ -7,10 +7,15 @@ FIXED_NETS  band=<net export>,… : strategies that play along with a frozen net
             band_bonus=models/econ-v0.3.2)
 INIT        the starting weights (default models/econ-v0.3.2.pt)
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
-the iteration. ITERS is the total, not the number to add. Besides ppo_attn's files: <run>/role_stats.jsonl (each rollout's / evaluation's
+the iteration. ITERS is the total, not the number to add.
+The init's value head predicts the solo reward (about 4 in PPO units; a role score is about 1.6). GAE's λ carries a match's end back only
+some 20 steps per iteration of its ~270, so training alone leaves a false drop inside every match (ev −4 … −12 after three iterations):
+at iteration 0 each net's value head is mapped onto its role's returns by one linear fit on that rollout (<run>/calib.json). Besides ppo_attn's files: <run>/role_stats.jsonl (each rollout's / evaluation's
 mean terms and role score per strategy), <run>/eval_NNN.json (each evaluated seat's terms), <run>/start/<band> (the nets before
 training), <run>/roles.json (a resume with other settings is refused). `R` in the logs is the role score."""
 import json, os, shutil, sys
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 ATTN = os.path.join(ROOT, 'training', 'econ', 'full', 'attn'); PPO = os.path.join(ATTN, 'ppo_attn.py')
@@ -19,6 +24,21 @@ import role_reward  # noqa: E402
 
 DEFAULTS = dict(ECON_VWARM=3, ECON_UPD_FRAC=0.25, ECON_CMD_CAND=1, ECON_ROLL_RM=1, ECON_SAVE_EVERY=1, ECON_EVAL_GAMES=100, ECON_EVAL_EVERY=5)
 
+MIN_SLOPE = 0.05
+
+
+def fit_value(v, ret):
+    """(a, c): a · v + c is the least-squares fit of the returns, a at least MIN_SLOPE"""
+    v, ret = np.asarray(v, np.float64), np.asarray(ret, np.float64); vv = v.var()
+    a = max(MIN_SLOPE, float(((v - v.mean()) * (ret - ret.mean())).mean() / vv) if vv > 0 else 1.0)
+    return a, float(ret.mean() - a * v.mean())
+
+
+def scale_head(last, a, c):
+    """the value head's last layer: v → a · v + c"""
+    import torch
+    with torch.no_grad(): last.weight.mul_(a); last.bias.mul_(a).add_(c)
+
 
 def patch_source(src, bands, fixed):
     """ppo_attn.py's text with the trained bands, the frozen nets beside them and the role log; stops when a line is not as expected"""
@@ -26,7 +46,7 @@ def patch_source(src, bands, fixed):
     for old, new in (
             ("COOP_BANDS = ['band_bonus', 'band_fund', 'band_amiya', 'band_takecare']", f'COOP_BANDS = {bands!r}'),
             ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
-            ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
+            ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); CALIBRATE(it, R, B); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
             ("coop_stats(it, 'eval', eg)", "coop_stats(it, 'eval', eg); ROLE_LOG(it, 'eval', eg, ROLL_BASE)")):
         if src.count(old) != 1: sys.exit(f'train_roles: ppo_attn.py has changed ({src.count(old)} × {old!r}); nothing was run')
         src = src.replace(old, new)
@@ -66,6 +86,17 @@ def main():
         with open(os.path.join(run, 'role_stats.jsonl'), 'a') as f: f.write(json.dumps(out) + '\n')
         if kind == 'eval': json.dump(rows, open(os.path.join(run, f'eval_{it:03d}.json'), 'w'))
 
+    def calibrate(it, R, B):
+        if it != 0: return
+        R.value = np.array(R.value); out = {}
+        for b in roles:
+            gs = [g for g in R.meta['games'] if g['n'] and not g.get('err') and g.get('band') == b]
+            if not gs: continue
+            ix = np.concatenate([np.arange(g['start'], g['start'] + g['n']) for g in gs])
+            ret = np.concatenate([np.full(g['n'], full_net.REW * full_net.game_R(g)) for g in gs])
+            a, c = fit_value(R.value[ix], ret); R.value[ix] = a * R.value[ix] + c; scale_head(B[b]['net'].vhead[2], a, c); out[b] = [a, c]
+        json.dump(out, open(os.path.join(run, 'calib.json'), 'w')); print('value calibrated:', {b: f'×{a:.3f} {c:+.3f}' for b, (a, c) in out.items()}, flush=True)
+
     sys.path[:0] = [ATTN, os.path.join(ROOT, 'training', 'econ', 'full', 'rl')]
     import full_net
     if not full_net.REAL_RW: sys.exit('train_roles: source scripts/cloud_coop_env.sh first')
@@ -73,7 +104,7 @@ def main():
     src = patch_source(open(PPO, encoding='utf-8').read(), list(roles), fixed)
     sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', init, run, *rest]
     print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf["init"]}; R = role score', flush=True)
-    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log})
+    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate})
 
 
 if __name__ == '__main__': main()
