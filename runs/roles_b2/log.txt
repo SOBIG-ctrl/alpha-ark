@@ -58,3 +58,23 @@ iter 11 band band_bonus seats 200 R 23.203 hcDmg 0.3531 faDmg 0.3581 steps 58279
 iter 11 band band_fund seats 200 R 19.242 hcDmg 0.2452 faDmg 0.2486 steps 57007 pl -0.0085 vl 0.003 ev 0.406 ent 0.720 kl 0.0058 klBC 0.104 clip 0.070
 iter 11 band band_amiya seats 200 R 15.962 hcDmg 0.1814 faDmg 0.1780 steps 51446 pl 0.0101 vl 0.003 ev 0.237 ent 0.610 kl 0.0084 klBC 0.111 clip 0.067
 iter 11 band band_takecare seats 200 R 18.575 hcDmg 0.2109 faDmg 0.2153 steps 51146 pl -0.0029 vl 0.003 ev 0.391 ent 0.639 kl 0.0064 klBC 0.091 clip 0.067
+iter 12 games 800 err 0 R 7.452 median 6.798 steps 218392 dead 0.000 fa 1.000 hid 0.995 hc 0.990 tb 0.000 roll 420s 1035s upd 614s
+iter 12 band band_bonus seats 200 R 23.145 hcDmg 0.3722 faDmg 0.3683 steps 58366 pl 0.0013 vl 0.004 ev 0.420 ent 0.816 kl 0.0059 klBC 0.109 clip 0.063
+iter 12 band band_fund seats 200 R 19.116 hcDmg 0.2298 faDmg 0.2345 steps 56430 pl -0.0055 vl 0.003 ev 0.414 ent 0.681 kl 0.0070 klBC 0.111 clip 0.065
+iter 12 band band_amiya seats 200 R 15.996 hcDmg 0.1783 faDmg 0.1879 steps 51908 pl 0.0028 vl 0.003 ev 0.159 ent 0.601 kl 0.0074 klBC 0.110 clip 0.062
+iter 12 band band_takecare seats 200 R 18.284 hcDmg 0.2133 faDmg 0.2093 steps 51688 pl -0.0050 vl 0.003 ev 0.431 ent 0.622 kl 0.0072 klBC 0.102 clip 0.071
+iter 13 games 800 err 0 R 7.421 median 6.763 steps 215530 dead 0.000 fa 1.000 hid 0.995 hc 0.975 tb 0.000 roll 393s 986s upd 593s
+iter 13 band band_bonus seats 200 R 22.447 hcDmg 0.3674 faDmg 0.3648 steps 56975 pl 0.0038 vl 0.005 ev 0.491 ent 0.802 kl 0.0065 klBC 0.130 clip 0.060
+iter 13 band band_fund seats 200 R 19.156 hcDmg 0.2536 faDmg 0.2554 steps 56053 pl -0.0076 vl 0.003 ev 0.436 ent 0.685 kl 0.0063 klBC 0.121 clip 0.061
+iter 13 band band_amiya seats 200 R 16.054 hcDmg 0.1782 faDmg 0.1801 steps 51741 pl 0.0053 vl 0.003 ev 0.198 ent 0.594 kl 0.0057 klBC 0.120 clip 0.065
+iter 13 band band_takecare seats 200 R 17.902 hcDmg 0.1902 faDmg 0.1996 steps 50761 pl -0.0084 vl 0.003 ev 0.487 ent 0.615 kl 0.0055 klBC 0.108 clip 0.064
+iter 14 games 800 err 0 R 7.436 median 6.608 steps 220408 dead 0.000 fa 1.000 hid 0.995 hc 0.990 tb 0.000 roll 436s 1124s upd 687s | greedy eval 100: R 7.489 median 6.652 dead 0.000 fa 1.000 hid 1.000 hc 0.980 tb 0.000 per band band_bonus 23.880 band_fund 20.196 band_amiya 16.195 band_takecare 19.058
+iter 14 band band_bonus seats 200 R 23.296 hcDmg 0.3638 faDmg 0.3621 steps 58456 pl -0.0043 vl 0.004 ev 0.489 ent 0.819 kl 0.0058 klBC 0.146 clip 0.057
+iter 14 band band_fund seats 200 R 19.369 hcDmg 0.2458 faDmg 0.2518 steps 57021 pl -0.0037 vl 0.002 ev 0.366 ent 0.688 kl 0.0072 klBC 0.123 clip 0.065
+iter 14 band band_amiya seats 200 R 16.711 hcDmg 0.1752 faDmg 0.1830 steps 52777 pl 0.0016 vl 0.003 ev 0.220 ent 0.598 kl 0.0060 klBC 0.137 clip 0.063
+iter 14 band band_takecare seats 200 R 18.304 hcDmg 0.2066 faDmg 0.2030 steps 52154 pl -0.0060 vl 0.003 ev 0.449 ent 0.621 kl 0.0067 klBC 0.121 clip 0.062
+iter 15 games 800 err 0 R 7.462 median 6.622 steps 218420 dead 0.000 fa 1.000 hid 0.995 hc 0.995 tb 0.000 roll 398s 1060s upd 661s
+iter 15 band band_bonus seats 200 R 23.377 hcDmg 0.3578 faDmg 0.3420 steps 58140 pl -0.0085 vl 0.005 ev 0.375 ent 0.812 kl 0.0066 klBC 0.160 clip 0.066
+iter 15 band band_fund seats 200 R 19.677 hcDmg 0.2603 faDmg 0.2635 steps 56741 pl -0.0039 vl 0.002 ev 0.385 ent 0.704 kl 0.0066 klBC 0.131 clip 0.066
+iter 15 band band_amiya seats 200 R 16.649 hcDmg 0.1734 faDmg 0.1843 steps 51902 pl 0.0013 vl 0.002 ev 0.167 ent 0.611 kl 0.0080 klBC 0.142 clip 0.076
+iter 15 band band_takecare seats 200 R 18.492 hcDmg 0.2034 faDmg 0.2101 steps 51637 pl 0.0040 vl 0.002 ev 0.423 ent 0.610 kl 0.0073 klBC 0.131 clip 0.064
