@@ -53,6 +53,8 @@ class Score(unittest.TestCase):
         self.assertEqual([R.score(r, one) for r in ('defend', 'cast', 'mix')], [26, 38, 32])
         for k in R.KEYS: self.assertEqual(R.WEIGHTS['mix'].get(k, 0), (R.WEIGHTS['defend'].get(k, 0) + R.WEIGHTS['cast'].get(k, 0)) / 2)
 
+    def test_the_cast_role_is_about_layers(self): self.assertEqual((R.WEIGHTS['cast']['lay'], R.WEIGHTS['cast']['fast']), (24, 8))
+
     def test_roles(self):
         self.assertEqual(R.parse_roles('band_amiya=defend,band_fund=cast'), {'band_amiya': 'defend', 'band_fund': 'cast'})
         with self.assertRaises(SystemExit): R.parse_roles('band_amiya=tank')
@@ -101,7 +103,8 @@ class Rounds(unittest.TestCase):
 
     def test_the_final_assault_kill_is_paid_in_round_14(self):
         g = seat(); a = R.rounds('cast', g); g['real']['coop'].update(faRem=0.8, hcRem=0.6); b = R.rounds('cast', g)
-        self.assertAlmostEqual(b[14] - a[14], 16 * 0.8 / 2); self.assertAlmostEqual(sum(b) - sum(a), 16 * 0.8 / 2)
+        w = R.WEIGHTS['cast']['fast']
+        self.assertAlmostEqual(b[14] - a[14], w * 0.8 / 2); self.assertAlmostEqual(sum(b) - sum(a), w * 0.8 / 2)
 
     def test_steps(self):   # a round's part (less its mean) falls on the round's last step, and the match's total stays
         import numpy as np
@@ -112,6 +115,28 @@ class Rounds(unittest.TestCase):
     def test_a_seat_out_early(self):
         import numpy as np
         mu = np.ones(15); mu[0] = 0; y = T.early([1, 1, 2], np.zeros(15), mu); np.testing.assert_allclose(y, [0, -1, 1])
+
+
+class Continue(unittest.TestCase):
+    def setUp(self):
+        import tempfile, torch
+        self.t = tempfile.TemporaryDirectory(); self.a, self.b = os.path.join(self.t.name, 'a'), os.path.join(self.t.name, 'b')
+        for x, it in (('p', 19), ('q', 19)): os.makedirs(os.path.join(self.a, x)); torch.save({'iter': it}, os.path.join(self.a, x, 'state.pt'))
+
+    def tearDown(self): self.t.cleanup()
+
+    def test_copies_once(self):
+        import torch
+        self.assertEqual(T.continue_from(self.a, self.b, ['p', 'q']), 20); p = os.path.join(self.b, 'p', 'state.pt')
+        torch.save({'iter': 23}, p); self.assertEqual(T.continue_from(self.a, self.b, ['p', 'q']), 20)
+        self.assertEqual(torch.load(p)['iter'], 23)                    # the run's own progress stays
+
+    def test_refuses(self):
+        import torch
+        with self.assertRaises(SystemExit): T.continue_from(self.a, self.b, ['p', 'none'])
+        torch.save({'iter': 5}, os.path.join(self.a, 'q', 'state.pt'))
+        with self.assertRaises(SystemExit): T.continue_from(self.a, self.b, ['p', 'q'])
+        self.assertFalse(os.path.exists(self.b))
 
 
 if __name__ == '__main__': unittest.main()

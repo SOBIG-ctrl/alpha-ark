@@ -6,12 +6,14 @@ ROLES       band=role,… : the strategies trained and their roles (default: the
 FIXED_NETS  band=<net export>,… : strategies that play along with a frozen net (default none; e.g.
             band_bonus=models/econ-v0.3.2)
 INIT        the starting weights (default models/econ-v0.3.2.pt)
+FROM        another run dir: a fresh run starts from its nets and optimizers (<FROM>/<band>/state.pt) at its next iteration, with the value
+            mapped onto the present scores again; keep it set when the run is resumed
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
 the iteration. ITERS is the total, not the number to add.
 The init's value head predicts the solo reward (about 4 in PPO units; a role score is about 1.6). GAE's λ carries a match's end back only
 some 20 steps per iteration of its ~270, so training alone leaves a false drop inside every match (ev −4 … −12 after three iterations):
-at iteration 0 each net's value head is mapped onto its role's returns by one linear fit on that rollout (<run>/calib.json). Besides ppo_attn's files: <run>/role_stats.jsonl (each rollout's / evaluation's
+at the run's first iteration each net's value head is mapped onto its role's returns by one linear fit on that rollout (<run>/calib.json). Besides ppo_attn's files: <run>/role_stats.jsonl (each rollout's / evaluation's
 mean terms and role score per strategy), <run>/eval_NNN.json (each evaluated seat's terms), <run>/start/<band> (the nets before
 training), <run>/roles.json (a resume with other settings is refused). `R` in the logs is the role score."""
 import json, os, shutil, sys
@@ -42,6 +44,20 @@ def early(rounds, x, mu):
     d = np.asarray(x, np.float64) - mu; y = np.zeros(len(rounds))
     np.add.at(y, np.maximum(np.searchsorted(rounds, np.arange(len(d)), 'right') - 1, 0), d); y[-1] -= d.sum()
     return y
+
+
+def continue_from(src, run, bands):
+    """copy the bands' state.pt of another run into a run that has none yet → the first iteration to train"""
+    import torch
+    ps = {b: os.path.join(src, b, 'state.pt') for b in bands}
+    for p in ps.values():
+        if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
+    its = {torch.load(p, map_location='cpu', weights_only=False)['iter'] for p in ps.values()}
+    if len(its) != 1: sys.exit(f'train_roles: the nets of {src} are at different iterations: {sorted(its)}')
+    for b, p in ps.items():
+        q = os.path.join(run, b, 'state.pt')
+        if not os.path.exists(q): os.makedirs(os.path.dirname(q), exist_ok=True); shutil.copy(p, q)
+    return its.pop() + 1
 
 
 def scale_head(last, a, c):
@@ -75,16 +91,19 @@ def main():
         if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
     early_on = os.environ.get('EARLY', '1') == '1'
     for k, v in DEFAULTS.items(): os.environ.setdefault(k, str(v))
+    src_run = os.environ.get('FROM'); first = 0
     os.makedirs(run, exist_ok=True)
     conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(init, ROOT), weights=role_reward.WEIGHTS, early=early_on)
+    if src_run: conf['from'] = os.path.relpath(os.path.abspath(src_run), ROOT)
     cp = os.path.join(run, 'roles.json')
     if os.path.exists(cp):
         if json.load(open(cp)) != conf: sys.exit(f'train_roles: {cp} was written with other roles, nets or weights; use another run dir')
-    else: json.dump(conf, open(cp, 'w'), indent=1)
+    if src_run: first = continue_from(os.path.abspath(src_run), run, roles)
+    json.dump(conf, open(cp, 'w'), indent=1)
 
     def role_log(it, kind, games, base):
         start = os.path.join(run, 'start')
-        if kind == 'roll' and it == 0 and not os.path.isdir(start):   # the exports before the first update
+        if kind == 'roll' and it == first and not os.path.isdir(start):   # the exports before the first update
             os.makedirs(start)
             for b in roles:
                 for e in ('', '.json'): shutil.copy(os.path.join(base, f'{b}_cur{e}'), os.path.join(start, b + e))
@@ -112,7 +131,7 @@ def main():
         return R._early
 
     def calibrate(it, R, B):
-        if it != 0: return
+        if it != first: return
         R.value = np.array(R.value); out = {}
         for b in roles:
             gs = [g for g in R.meta['games'] if g['n'] and not g.get('err') and g.get('band') == b]
@@ -129,7 +148,7 @@ def main():
     full_net.game_R = lambda g: role_reward.score(roles[g['band']], role_reward.parts(g)) if g.get('band') in roles else 0.0
     src = patch_source(open(PPO, encoding='utf-8').read(), list(roles), fixed)
     sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', init, run, *rest]
-    print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf["init"]}; R = role score', flush=True)
+    print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf.get("from", conf["init"])}; R = role score', flush=True)
     exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps})
 
 

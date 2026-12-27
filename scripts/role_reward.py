@@ -6,7 +6,7 @@ ROUNDS = 13          # the normal rounds; 14 = the Final Assault
 TEAM_LP = 90.0       # the four starting LP together
 LAYERS = 2000.0
 KEYS = ('clean', 'help', 'lp', 'clear', 'fast', 'lay', 'hc')   # hc, the seat's share of the Hidden Core damage, is only logged
-WEIGHTS = {'defend': dict(clean=10, help=8, lp=4, clear=4), 'cast': dict(clean=2, clear=4, fast=16, lay=16)}
+WEIGHTS = {'defend': dict(clean=10, help=8, lp=4, clear=4), 'cast': dict(clean=2, clear=4, fast=8, lay=24)}
 WEIGHTS['mix'] = {k: (WEIGHTS['defend'].get(k, 0) + WEIGHTS['cast'].get(k, 0)) / 2 for k in KEYS}
 
 
