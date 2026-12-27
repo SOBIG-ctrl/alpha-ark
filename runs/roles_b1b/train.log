@@ -81,3 +81,38 @@ iter 13 band band_amiya seats 200 R 15.632 hcDmg 0.1795 faDmg 0.1850 steps 50561
 iter 13 band band_takecare seats 200 R 14.830 hcDmg 0.2041 faDmg 0.1995 steps 50459 pl 0.0032 vl 0.003 ev 0.464 ent 0.618 kl 0.0059 klBC 0.113 clip 0.060
 stop file: ending after iteration 13
 segment 2 rc=0 Sun Dec 27 07:36:56 UTC 2026
+train_roles: {'band_bonus': 'cast', 'band_fund': 'mix', 'band_amiya': 'defend', 'band_takecare': 'mix'}, fixed [], init models/econ-v0.3.2.pt; R = role score
+ppo_attn --coop-nets: start 14 mode mode_multi_abyss iters 20 games 200 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_bonus band_fund band_amiya band_takecare coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 14 games 800 err 0 R 7.447 median 6.852 steps 217439 dead 0.000 fa 1.000 hid 0.995 hc 0.985 tb 0.000 roll 300s 733s upd 433s | greedy eval 100: R 7.499 median 7.046 dead 0.000 fa 1.000 hid 1.000 hc 1.000 tb 0.000 per band band_bonus 18.831 band_fund 16.117 band_amiya 16.132 band_takecare 15.089
+iter 14 band band_bonus seats 200 R 18.212 hcDmg 0.3407 faDmg 0.3538 steps 58395 pl -0.0057 vl 0.005 ev 0.361 ent 0.739 kl 0.0063 klBC 0.111 clip 0.065
+iter 14 band band_fund seats 200 R 15.913 hcDmg 0.2315 faDmg 0.2380 steps 57376 pl 0.0037 vl 0.002 ev 0.352 ent 0.696 kl 0.0073 klBC 0.099 clip 0.064
+iter 14 band band_amiya seats 200 R 15.897 hcDmg 0.1975 faDmg 0.1862 steps 51021 pl 0.0010 vl 0.003 ev 0.249 ent 0.647 kl 0.0064 klBC 0.096 clip 0.056
+iter 14 band band_takecare seats 200 R 15.261 hcDmg 0.2231 faDmg 0.2220 steps 50647 pl -0.0073 vl 0.003 ev 0.384 ent 0.646 kl 0.0067 klBC 0.121 clip 0.065
+iter 15 games 800 err 0 R 7.497 median 7.001 steps 215523 dead 0.000 fa 1.000 hid 1.000 hc 0.995 tb 0.000 roll 276s 717s upd 442s
+iter 15 band band_bonus seats 200 R 18.590 hcDmg 0.3555 faDmg 0.3733 steps 58207 pl -0.0010 vl 0.004 ev 0.380 ent 0.736 kl 0.0070 klBC 0.125 clip 0.066
+iter 15 band band_fund seats 200 R 15.937 hcDmg 0.2469 faDmg 0.2325 steps 57079 pl -0.0044 vl 0.002 ev 0.324 ent 0.704 kl 0.0067 klBC 0.119 clip 0.064
+iter 15 band band_amiya seats 200 R 16.264 hcDmg 0.1979 faDmg 0.1967 steps 50577 pl 0.0009 vl 0.004 ev 0.221 ent 0.639 kl 0.0055 klBC 0.101 clip 0.062
+iter 15 band band_takecare seats 200 R 15.182 hcDmg 0.1992 faDmg 0.1975 steps 49660 pl -0.0068 vl 0.003 ev 0.406 ent 0.626 kl 0.0073 klBC 0.145 clip 0.067
+iter 16 games 800 err 0 R 7.346 median 6.728 steps 213049 dead 0.005 fa 0.990 hid 0.980 hc 0.975 tb 0.000 roll 286s 747s upd 460s
+iter 16 band band_bonus seats 200 R 18.314 hcDmg 0.3494 faDmg 0.3499 steps 57563 pl -0.0043 vl 0.005 ev 0.340 ent 0.716 kl 0.0071 klBC 0.143 clip 0.066
+iter 16 band band_fund seats 200 R 15.657 hcDmg 0.2313 faDmg 0.2278 steps 56214 pl 0.0022 vl 0.003 ev 0.354 ent 0.690 kl 0.0064 klBC 0.127 clip 0.066
+iter 16 band band_amiya seats 200 R 15.800 hcDmg 0.1787 faDmg 0.1909 steps 50320 pl -0.0026 vl 0.004 ev 0.244 ent 0.619 kl 0.0077 klBC 0.109 clip 0.066
+iter 16 band band_takecare seats 200 R 15.254 hcDmg 0.2201 faDmg 0.2253 steps 48952 pl -0.0050 vl 0.003 ev 0.415 ent 0.626 kl 0.0065 klBC 0.163 clip 0.060
+iter 17 games 800 err 0 R 7.377 median 6.796 steps 213741 dead 0.000 fa 0.995 hid 0.990 hc 0.975 tb 0.000 roll 290s 764s upd 474s
+iter 17 band band_bonus seats 200 R 17.974 hcDmg 0.3217 faDmg 0.3381 steps 56936 pl 0.0039 vl 0.006 ev 0.378 ent 0.728 kl 0.0077 klBC 0.151 clip 0.069
+iter 17 band band_fund seats 200 R 15.767 hcDmg 0.2378 faDmg 0.2454 steps 56561 pl 0.0007 vl 0.003 ev 0.450 ent 0.700 kl 0.0046 klBC 0.129 clip 0.059
+iter 17 band band_amiya seats 200 R 15.710 hcDmg 0.1983 faDmg 0.1996 steps 51174 pl 0.0021 vl 0.003 ev 0.272 ent 0.638 kl 0.0067 klBC 0.115 clip 0.064
+iter 17 band band_takecare seats 200 R 15.212 hcDmg 0.2257 faDmg 0.2149 steps 49070 pl 0.0006 vl 0.003 ev 0.438 ent 0.630 kl 0.0059 klBC 0.169 clip 0.063
+iter 18 games 800 err 0 R 7.492 median 6.972 steps 213665 dead 0.000 fa 1.000 hid 1.000 hc 0.990 tb 0.000 roll 295s 788s upd 492s
+iter 18 band band_bonus seats 200 R 18.864 hcDmg 0.3567 faDmg 0.3589 steps 57614 pl -0.0034 vl 0.005 ev 0.395 ent 0.719 kl 0.0055 klBC 0.167 clip 0.059
+iter 18 band band_fund seats 200 R 16.083 hcDmg 0.2437 faDmg 0.2343 steps 56220 pl -0.0048 vl 0.003 ev 0.419 ent 0.696 kl 0.0053 klBC 0.135 clip 0.061
+iter 18 band band_amiya seats 200 R 15.702 hcDmg 0.1826 faDmg 0.1897 steps 50547 pl -0.0074 vl 0.003 ev 0.212 ent 0.610 kl 0.0064 klBC 0.118 clip 0.057
+iter 18 band band_takecare seats 200 R 15.344 hcDmg 0.2161 faDmg 0.2169 steps 49284 pl -0.0005 vl 0.003 ev 0.370 ent 0.622 kl 0.0066 klBC 0.182 clip 0.065
+iter 19 games 800 err 0 R 7.486 median 7.019 steps 213963 dead 0.000 fa 1.000 hid 1.000 hc 0.990 tb 0.000 roll 288s 751s upd 463s | greedy eval 100: R 7.493 median 6.576 dead 0.000 fa 1.000 hid 1.000 hc 0.990 tb 0.000 per band band_bonus 19.536 band_fund 16.180 band_amiya 16.015 band_takecare 14.945
+iter 19 band band_bonus seats 200 R 18.904 hcDmg 0.3562 faDmg 0.3682 steps 58217 pl -0.0023 vl 0.005 ev 0.402 ent 0.726 kl 0.0066 klBC 0.175 clip 0.061
+iter 19 band band_fund seats 200 R 15.825 hcDmg 0.2466 faDmg 0.2393 steps 55990 pl -0.0045 vl 0.003 ev 0.417 ent 0.658 kl 0.0064 klBC 0.143 clip 0.065
+iter 19 band band_amiya seats 200 R 15.815 hcDmg 0.1869 faDmg 0.1871 steps 50742 pl -0.0019 vl 0.003 ev 0.269 ent 0.609 kl 0.0061 klBC 0.141 clip 0.059
+iter 19 band band_takecare seats 200 R 14.867 hcDmg 0.2083 faDmg 0.2054 steps 49014 pl -0.0011 vl 0.003 ev 0.384 ent 0.624 kl 0.0057 klBC 0.173 clip 0.066
+segment 3 rc=0 Sun Dec 27 08:57:08 UTC 2026
