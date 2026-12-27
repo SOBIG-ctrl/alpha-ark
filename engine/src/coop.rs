@@ -25,7 +25,7 @@ use crate::econ::encode::{EncCache, St};
 use crate::econ::policy::Fwd;
 use crate::econ::score::ScoreOut;
 use crate::econ::team::{self, SeatSnap};
-use crate::env::{decide, enemies_now, no_autosell, Cfg, GameOut, Shared, Step, PORTED_BANDS};
+use crate::env::{decide, enemies_now, no_autosell, Cfg, GameOut, Shared, Step, DRAFT_BANDS, PORTED_BANDS};
 use crate::ev::{Ev, Hook};
 use crate::game::*;
 use crate::rng::{derive_seed, DoubleLcg, Rng};
@@ -305,7 +305,7 @@ pub fn pool_pick(seed: u32, seat: usize, rot: Option<usize>, n: usize, p: f64) -
 /// rotation, dupSeed = the deal's seed
 pub fn dup_on() -> bool { static C: std::sync::OnceLock<bool> = std::sync::OnceLock::new(); *C.get_or_init(|| std::env::var("ECON_COOP_DUP").map(|v| v == "1").unwrap_or(false)) }
 /// the base band order of the duplicate rotation: ECON_COOP_BANDS when it names four distinct ported bands, else the bands of
-/// ECON_COOP_NETS in their order when they are four, else PORTED_BANDS
+/// ECON_COOP_NETS in their order when they are four, else DRAFT_BANDS
 pub fn dup_base() -> Vec<String> {
     let four = |v: Vec<String>| -> Option<Vec<String>> {
         let mut u = v.clone(); u.sort(); u.dedup();
@@ -313,7 +313,7 @@ pub fn dup_base() -> Vec<String> {
     };
     coop_bands().clone().and_then(four)
         .or_else(|| four(coop_net_bands()))
-        .unwrap_or_else(|| PORTED_BANDS.iter().map(|s| s.to_string()).collect())
+        .unwrap_or_else(|| DRAFT_BANDS.iter().map(|s| s.to_string()).collect())
 }
 /// seat i's band in rotation `rot` of a duplicate deal: base[(i + rot) mod 4]
 pub fn dup_bands(rot: usize) -> Vec<String> { let b = dup_base(); (0..SEATS).map(|i| b[(i + rot) % SEATS].clone()).collect() }
@@ -332,12 +332,20 @@ impl Acting {
 }
 impl Drop for Acting { fn drop(&mut self) { Acting::clear(); } }
 
+/// the strategies the draft offers, in the mode's order (`ids`): the ported ones that have a net (`nets`, ECON_COOP_NETS; when they are
+/// fewer than the seats, DRAFT_BANDS too) or are asked for (`asked`, ECON_COOP_BANDS)
+pub fn draft_bands(ids: &[String], nets: &[String], asked: &[String]) -> Vec<String> {
+    let mut n = nets.to_vec(); n.sort(); n.dedup();
+    let short = n.len() < SEATS;
+    ids.iter().filter(|b| PORTED_BANDS.contains(&b.as_str()) && (n.contains(b) || asked.contains(b) || (short && DRAFT_BANDS.contains(&b.as_str())))).cloned().collect()
+}
+
 /// match/phases.js enterBandDraft + pickBand / skipBand: the order shuffled on the draft stream (co-op), each seat one skip
 /// (refused to the last one left to pick; the skipper goes to the end), no two seats on one band. The seats choose among
-/// the ported strategies (crate::env::PORTED_BANDS) of the mode.
+/// draft_bands of the mode.
 fn band_draft(c: &mut Coop, dup: Option<&[String]>) -> Vec<Value> {
     let d = c.seats[0].d;
-    let offered: Vec<String> = d.band_ids().into_iter().filter(|b| PORTED_BANDS.contains(&b.as_str())).collect();
+    let offered = draft_bands(&d.band_ids(), &coop_net_bands(), coop_bands().as_deref().unwrap_or(&[]));
     let mut order: Vec<usize> = c.alive();
     c.take(0).rng_draft.shuffle(&mut order);
     let mut skips = vec![d.config.get("bandDraft").and_then(|b| b.get("skipsPerPlayer")).and_then(|x| x.as_i64()).unwrap_or(1); SEATS];
@@ -1272,4 +1280,26 @@ pub fn replay_seat<'d>(mut g: Game<'d>, combat_sh: SharedSt, mut post: Vec<Game<
     let unite = up.as_ref().map(|p| run_unite_s(&mut c, sim, p, &res, root));
     let surv = match (&up, &unite) { (Some(p), Some(u)) if !u.is_null() => Some(unite_survivors(p, u)), _ => None };
     Ok((seat_out(d, &res, up.as_ref(), surv.as_ref(), seat), row, pp))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::draft_bands;
+
+    #[test]
+    fn draft_offers() {
+        let v = |s: &str| -> Vec<String> { s.split_whitespace().map(|x| x.to_string()).collect() };
+        // the mode's order, with a strategy that is not ported
+        let ids = v("band_amiya band_ioleta band_transfer band_takecare band_weakness band_fund band_bonus");
+        let four = v("band_amiya band_takecare band_fund band_bonus");
+        // as before the new strategies: nothing named, some of the four, all four
+        assert_eq!(draft_bands(&ids, &[], &[]), four);
+        assert_eq!(draft_bands(&ids, &v("band_bonus"), &v("band_fund band_bonus band_amiya band_takecare")), four);
+        assert_eq!(draft_bands(&ids, &v("band_bonus band_fund band_amiya band_takecare"), &[]), four);
+        // four nets: exactly theirs
+        assert_eq!(draft_bands(&ids, &v("band_weakness band_ioleta band_bonus band_fund"), &[]), v("band_ioleta band_weakness band_fund band_bonus"));
+        // one new one beside the four; one that is not ported is never offered
+        assert_eq!(draft_bands(&ids, &v("band_weakness"), &[]), v("band_amiya band_takecare band_weakness band_fund band_bonus"));
+        assert_eq!(draft_bands(&ids, &[], &v("band_transfer")), four);
+    }
 }

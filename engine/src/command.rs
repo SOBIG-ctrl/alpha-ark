@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn passive_bands_have_no_usable_command() {
         let Some(d) = data() else { return };
-        for band in ["band_bonus", "band_amiya", "band_takecare"] {
+        for band in ["band_bonus", "band_amiya", "band_takecare", "band_weakness", "band_ioleta"] {
             let mut g = prep(d, band, 7);
             assert!(g.command.is_some(), "{}", band);
             assert!(g.command_usable_no_target().is_none(), "{}", band);
@@ -331,4 +331,68 @@ mod tests {
             }
         }
     }
+
+    /// a round-3 normal field of `band` with four tier-1 operators, the first `elites` of them elite; None without the data.
+    /// BAND_SPEC_OUT=<dir>: the battle input is also written there, one sim_cov / synth_ref record per file
+    fn band_battle(band: &str, effect: &str, elites: usize) -> Option<crate::sim::Battle> {
+        let d = data()?;
+        let path = std::env::var("SH_SIMDATA").unwrap_or_else(|_| "../data/simdata_v3_1_1_diy_p1.json".into());
+        if !std::path::Path::new(&path).exists() { eprintln!("skip: no sim data at {}", path); return None; }
+        if std::env::var("ECON_POTENTIAL").is_err() && path.contains("_p1") { std::env::set_var("ECON_POTENTIAL", "1"); }
+        let sim = crate::teach::SimCtx::load(&path);
+        let mut g = prep(d, band, 31);
+        assert_eq!(g.command.as_ref().unwrap().current_effect_id.as_deref(), Some(effect));
+        g.shop.level = 6;
+        let base: Vec<CId> = (0..d.chess.len() as CId).filter(|&c| { let r = d.ch(c); !r.is_golden && r.tier == Some(1) && r.golden.is_some() && !g.diy_unfilled(c) && !g.chess_excluded(c) && g.pool.has(d.base_chess(c)) && g.pool.left(d.base_chess(c)) > 0 }).take(4).collect();
+        for (i, c) in base.into_iter().enumerate() {
+            let id = if i < elites { d.ch(c).golden.unwrap() } else { c };
+            let u = g.acquire_chess(id, "test", true, false).expect("chess");
+            assert!(g.apply_cand(&crate::econ::cands::Act::Field(u)), "field");
+        }
+        let plan: crate::teach::Plan = g.board.v.iter().filter(|x| x.1.kind == Kind::Chess).map(|x| (x.1.uid, x.0, x.1.dir.unwrap_or(Dir::Right))).collect();
+        assert_eq!(plan.len(), 4);
+        let wave = crate::teach::normal_wave(d, &g.setup, g.round);
+        let spec = crate::teach::normal_opts(&mut g, &sim.seat, &wave, &plan, 1);
+        assert_eq!(spec["players"][0]["commandEffectId"], effect);
+        if let Ok(dir) = std::env::var("BAND_SPEC_OUT") {
+            let name = format!("{}_{}", band, elites);
+            std::fs::write(format!("{}/{}.jsonl", dir, name), format!("{}\n", serde_json::json!({ "r": 3, "i": 0, "name": name, "seed": 1, "spec": spec, "cap": 5400 }))).unwrap();
+        }
+        Some(crate::sim::Battle::new(sim.data.clone(), &spec, 1, "r:ai_0"))
+    }
+    fn my_ops(b: &crate::sim::Battle) -> Vec<usize> {
+        b.ally_units.iter().copied().filter(|&u| b.units[u].kind == crate::sim::unit::Kind::Op && b.units[u].owner_id.as_deref() == Some("ai_0")).collect()
+    }
+    fn buff_mod(b: &crate::sim::Battle, u: usize, buff: &str, k: &str) -> f64 {
+        b.units[u].find_buff(buff).and_then(|x| x.borrow().mods.clone()).and_then(|m| m.iter().find(|m| m.0 == k).map(|m| m.1)).unwrap_or(0.0)
+    }
+
+    /// 伊奥莱塔·罗素 统御号令: from the start of combat every elite operator has ATK / max HP +10 % per elite operator on the field, the others nothing
+    #[test]
+    fn ioleta_battle_bonus_by_elites() {
+        for n in 0..=4usize {
+            let Some(mut b) = band_battle("band_ioleta", "aceffect_band_17", n) else { return };
+            for _ in 0..5 { b.step(); }
+            let mut got: Vec<(f64, f64)> = my_ops(&b).into_iter().map(|u| (buff_mod(&b, u, "band:band_ioleta", "atkPct"), buff_mod(&b, u, "band:band_ioleta", "hpPct"))).collect();
+            got.sort_by(|x, y| y.partial_cmp(x).unwrap());
+            let w = 0.1 * n as f64;
+            assert_eq!(got, (0..4).map(|i| if i < n { (w, w) } else { (0.0, 0.0) }).collect::<Vec<_>>(), "{} elites", n);
+        }
+    }
+
+    /// 陈 以己之长: elite operators ATK +16 % and attack speed +16, the others nothing
+    #[test]
+    fn weakness_battle_bonus_of_elites() {
+        for n in [0usize, 2, 4] {
+            let Some(b) = band_battle("band_weakness", "aceffect_band_12", n) else { return };
+            let k = "band:band_weakness:attributes";
+            let mut got: Vec<(f64, f64)> = my_ops(&b).into_iter().map(|u| (buff_mod(&b, u, k, "atkPct"), buff_mod(&b, u, k, "aspd"))).collect();
+            got.sort_by(|x, y| y.partial_cmp(x).unwrap());
+            assert_eq!(got, (0..4).map(|i| if i < n { (0.16, 16.0) } else { (0.0, 0.0) }).collect::<Vec<_>>(), "{} elites", n);
+        }
+    }
+
+    /// a band that was already ported, as the control of the comparison with the remake (BAND_SPEC_OUT)
+    #[test]
+    fn amiya_field_runs() { for n in [0usize, 2] { let Some(mut b) = band_battle("band_amiya", "aceffect_band_22", n) else { return }; for _ in 0..30 { b.step(); } assert_eq!(my_ops(&b).len(), 4); } }
 }
