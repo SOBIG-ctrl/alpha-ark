@@ -4,3 +4,9 @@ iter 2 band band_amiya seats 200 R 15.989 hcDmg 0.1749 faDmg 0.1932 steps 50882 
 iter 3 band band_amiya seats 200 R 16.080 hcDmg 0.2051 faDmg 0.2071 steps 50699 pl 0.0011 vl 0.003 ev 0.119 ent 0.648 kl 0.0172 klBC 0.016 clip 0.123
 iter 4 band band_amiya seats 200 R 16.055 hcDmg 0.1983 faDmg 0.2036 steps 50931 pl 0.0032 vl 0.003 ev 0.191 ent 0.657 kl 0.0112 klBC 0.027 clip 0.090
 iter 5 band band_amiya seats 200 R 15.740 hcDmg 0.1834 faDmg 0.1814 steps 50329 pl 0.0005 vl 0.003 ev 0.252 ent 0.643 kl 0.0091 klBC 0.036 clip 0.076
+iter 6 band band_amiya seats 200 R 15.728 hcDmg 0.1932 faDmg 0.1978 steps 51199 pl -0.0032 vl 0.003 ev 0.297 ent 0.641 kl 0.0080 klBC 0.045 clip 0.082
+iter 7 band band_amiya seats 200 R 15.984 hcDmg 0.1786 faDmg 0.1865 steps 51784 pl -0.0069 vl 0.003 ev 0.179 ent 0.619 kl 0.0069 klBC 0.058 clip 0.072
+iter 8 band band_amiya seats 200 R 16.115 hcDmg 0.1796 faDmg 0.1921 steps 51671 pl -0.0001 vl 0.003 ev 0.216 ent 0.615 kl 0.0070 klBC 0.074 clip 0.070
+iter 9 band band_amiya seats 200 R 15.641 hcDmg 0.1734 faDmg 0.1797 steps 52023 pl -0.0074 vl 0.002 ev 0.159 ent 0.633 kl 0.0075 klBC 0.083 clip 0.075
+iter 10 band band_amiya seats 200 R 15.920 hcDmg 0.1762 faDmg 0.1818 steps 51931 pl 0.0030 vl 0.003 ev 0.236 ent 0.626 kl 0.0068 klBC 0.106 clip 0.071
+iter 11 band band_amiya seats 200 R 15.962 hcDmg 0.1814 faDmg 0.1780 steps 51446 pl 0.0101 vl 0.003 ev 0.237 ent 0.610 kl 0.0084 klBC 0.111 clip 0.067
