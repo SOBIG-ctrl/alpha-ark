@@ -1,0 +1,79 @@
+"""Co-op role training: ppo_attn.py --coop-nets with the role rewards of role_reward.py, unchanged on disk.
+
+  source scripts/cloud_coop_env.sh; python scripts/train_roles.py <run dir> [iters=20] [games=200] [jobs=4]
+
+ROLES       band=role,… : the strategies trained and their roles (default: the first batch of the design)
+FIXED_NETS  band=<net export>,… : strategies that play along with a frozen net (default none; e.g.
+            band_bonus=models/econ-v0.3.2)
+INIT        the starting weights (default models/econ-v0.3.2.pt)
+The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
+the iteration. ITERS is the total, not the number to add. Besides ppo_attn's files: <run>/role_stats.jsonl (each rollout's / evaluation's
+mean terms and role score per strategy), <run>/eval_NNN.json (each evaluated seat's terms), <run>/start/<band> (the nets before
+training), <run>/roles.json (a resume with other settings is refused). `R` in the logs is the role score."""
+import json, os, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+ATTN = os.path.join(ROOT, 'training', 'econ', 'full', 'attn'); PPO = os.path.join(ATTN, 'ppo_attn.py')
+sys.path.insert(0, HERE)
+import role_reward  # noqa: E402
+
+DEFAULTS = dict(ECON_VWARM=3, ECON_UPD_FRAC=0.25, ECON_CMD_CAND=1, ECON_ROLL_RM=1, ECON_SAVE_EVERY=1, ECON_EVAL_GAMES=100, ECON_EVAL_EVERY=5)
+
+
+def patch_source(src, bands, fixed):
+    """ppo_attn.py's text with the trained bands, the frozen nets beside them and the role log; stops when a line is not as expected"""
+    tail = ''.join(f',{b}={p}' for b, p in fixed.items())
+    for old, new in (
+            ("COOP_BANDS = ['band_bonus', 'band_fund', 'band_amiya', 'band_takecare']", f'COOP_BANDS = {bands!r}'),
+            ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
+            ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
+            ("coop_stats(it, 'eval', eg)", "coop_stats(it, 'eval', eg); ROLE_LOG(it, 'eval', eg, ROLL_BASE)")):
+        if src.count(old) != 1: sys.exit(f'train_roles: ppo_attn.py has changed ({src.count(old)} × {old!r}); nothing was run')
+        src = src.replace(old, new)
+    return src
+
+
+def main():
+    run = os.path.abspath(sys.argv[1]); rest = (sys.argv[2:] + ['20', '200', '4'][len(sys.argv) - 2:])[:3]
+    roles = role_reward.parse_roles(os.environ.get('ROLES', 'band_bonus=cast,band_fund=mix,band_amiya=defend,band_takecare=mix'))
+    fixed = dict(x.split('=', 1) for x in os.environ.get('FIXED_NETS', '').split(',') if x)
+    fixed = {b: os.path.join(ROOT, p) for b, p in fixed.items()}
+    init = os.path.join(ROOT, os.environ.get('INIT', 'models/econ-v0.3.2.pt'))
+    if set(roles) & set(fixed): sys.exit(f'train_roles: both trained and fixed: {set(roles) & set(fixed)}')
+    for p in [init, *fixed.values()]:
+        if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
+    for k, v in DEFAULTS.items(): os.environ.setdefault(k, str(v))
+    os.makedirs(run, exist_ok=True)
+    conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(init, ROOT), weights=role_reward.WEIGHTS)
+    cp = os.path.join(run, 'roles.json')
+    if os.path.exists(cp):
+        if json.load(open(cp)) != conf: sys.exit(f'train_roles: {cp} was written with other roles, nets or weights; use another run dir')
+    else: json.dump(conf, open(cp, 'w'), indent=1)
+
+    def role_log(it, kind, games, base):
+        start = os.path.join(run, 'start')
+        if kind == 'roll' and it == 0 and not os.path.isdir(start):   # the exports before the first update
+            os.makedirs(start)
+            for b in roles:
+                for e in ('', '.json'): shutil.copy(os.path.join(base, f'{b}_cur{e}'), os.path.join(start, b + e))
+        rows = [dict(seed=g['seed'], band=g['band'], **role_reward.parts(g)) for g in games if not g.get('err')]
+        out = dict(it=it, kind=kind)
+        for b in [*roles, *fixed]:
+            q = [r for r in rows if r['band'] == b]
+            if not q: continue
+            m = {k: sum(r[k] for r in q) / len(q) for k in role_reward.KEYS}
+            out[b] = dict({k: round(v, 4) for k, v in m.items()}, **({'role': roles[b], 'score': round(role_reward.score(roles[b], m), 3)} if b in roles else {}))
+        with open(os.path.join(run, 'role_stats.jsonl'), 'a') as f: f.write(json.dumps(out) + '\n')
+        if kind == 'eval': json.dump(rows, open(os.path.join(run, f'eval_{it:03d}.json'), 'w'))
+
+    sys.path[:0] = [ATTN, os.path.join(ROOT, 'training', 'econ', 'full', 'rl')]
+    import full_net
+    if not full_net.REAL_RW: sys.exit('train_roles: source scripts/cloud_coop_env.sh first')
+    full_net.game_R = lambda g: role_reward.score(roles[g['band']], role_reward.parts(g)) if g.get('band') in roles else 0.0
+    src = patch_source(open(PPO, encoding='utf-8').read(), list(roles), fixed)
+    sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', init, run, *rest]
+    print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf["init"]}; R = role score', flush=True)
+    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log})
+
+
+if __name__ == '__main__': main()
