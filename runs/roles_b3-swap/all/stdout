@@ -1,0 +1,1 @@
+{"out":"/home/user/alpha-ark/runs/roles_b3-swap/all","mode":"policy","games":1600,"errors":0,"N":426997,"K":16092702,"D":2350,"R":19.935,"median":20,"dmg":717.188,"surv":5.669,"sec":589,"dead":0,"faWin":0.9975,"hidden":0.995,"hcClear":0.9925,"fa":0.9995,"hc":0.9941,"gen":{"picks":23953,"changed":23630,"applied":23630,"fallback":0,"errors":0},"diy5":0.487,"diy6":0,"diyNone":0.512}
