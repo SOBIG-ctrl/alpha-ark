@@ -1,0 +1,6 @@
+iter 20 band band_takecare seats 200 R 17.110 hcDmg 0.1996 faDmg 0.2105 steps 50948 pl -0.0023 vl 0.003 ev 0.462 ent 0.589 kl 0.0063 klBC 0.163 clip 0.057
+iter 21 band band_takecare seats 200 R 17.157 hcDmg 0.1919 faDmg 0.1976 steps 49993 pl 0.0018 vl 0.003 ev 0.334 ent 0.593 kl 0.0056 klBC 0.172 clip 0.058
+iter 22 band band_takecare seats 200 R 17.633 hcDmg 0.2147 faDmg 0.2122 steps 50669 pl -0.0047 vl 0.003 ev 0.494 ent 0.588 kl 0.0062 klBC 0.187 clip 0.063
+iter 23 band band_takecare seats 200 R 17.288 hcDmg 0.1983 faDmg 0.2077 steps 50922 pl -0.0023 vl 0.003 ev 0.401 ent 0.600 kl 0.0052 klBC 0.197 clip 0.058
+iter 24 band band_takecare seats 200 R 17.293 hcDmg 0.2008 faDmg 0.1953 steps 50664 pl 0.0007 vl 0.003 ev 0.386 ent 0.589 kl 0.0054 klBC 0.195 clip 0.056
+iter 25 band band_takecare seats 200 R 17.346 hcDmg 0.2072 faDmg 0.2012 steps 51117 pl 0.0025 vl 0.003 ev 0.452 ent 0.580 kl 0.0056 klBC 0.225 clip 0.057

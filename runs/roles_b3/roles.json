@@ -1,0 +1,35 @@
+{
+ "roles": {
+  "band_bonus": "cast",
+  "band_fund": "mix",
+  "band_amiya": "defend",
+  "band_takecare": "mix"
+ },
+ "fixed": {},
+ "init": "models/econ-v0.3.2.pt",
+ "weights": {
+  "defend": {
+   "clean": 10,
+   "help": 8,
+   "lp": 4,
+   "clear": 4
+  },
+  "cast": {
+   "clean": 2,
+   "clear": 4,
+   "fast": 8,
+   "lay": 24
+  },
+  "mix": {
+   "clean": 6.0,
+   "help": 4.0,
+   "lp": 2.0,
+   "clear": 4.0,
+   "fast": 4.0,
+   "lay": 12.0,
+   "hc": 0.0
+  }
+ },
+ "early": true,
+ "from": "runs/roles_b2"
+}
