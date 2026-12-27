@@ -39,6 +39,11 @@ class Parts(unittest.TestCase):
         lp = [[r, 25, 1, 5, 8, 9000] for r in range(1, 16)]
         p = R.parts(seat([un(3, helper=True, killed=99)], lp, team=200)); self.assertEqual((p['help'], p['lp'], p['lay']), (1, 1, 1))
 
+    def test_boss_speed(self):   # the countdown left at the two kills; no kill = 0
+        g = seat(); c = g['real']['coop']; c.update(faRem=0.8, hcRem=0.6); self.assertAlmostEqual(R.parts(g)['fast'], 0.7)
+        c['hcRem'] = None; self.assertAlmostEqual(R.parts(g)['fast'], 0.4)
+        self.assertNotIn('hc', R.WEIGHTS['cast'])                      # the damage share is only logged
+
     def test_no_record(self): self.assertEqual(set(R.parts({'real': None}).values()), {0.0})
 
 
@@ -57,7 +62,7 @@ class Patch(unittest.TestCase):
     def test_real_source(self):
         with open(T.PPO, encoding='utf-8') as f: src = f.read()
         s = T.patch_source(src, ['band_amiya'], {'band_bonus': '/x/net'})
-        self.assertIn("COOP_BANDS = ['band_amiya']", s); self.assertIn('band_bonus=/x/net', s); compile(s, T.PPO, 'exec')
+        self.assertIn("COOP_BANDS = ['band_amiya']", s); self.assertIn('band_bonus=/x/net', s); self.assertIn('return r + EARLY(R)[idx]', s); compile(s, T.PPO, 'exec')
 
     def test_changed_source_is_refused(self):
         with self.assertRaises(SystemExit): T.patch_source('COOP_BANDS = []', ['band_amiya'], {})
@@ -75,6 +80,38 @@ class Calibrate(unittest.TestCase):
         import numpy as np
         v = np.linspace(3, 5, 100); a, c = T.fit_value(v, 6 - v)
         self.assertEqual(a, T.MIN_SLOPE); self.assertAlmostEqual(float(np.mean(a * v + c)), 2.0)
+
+
+class Rounds(unittest.TestCase):
+    def test_each_round_gets_its_part(self):
+        x = R.rounds('mix', seat([un(2, leaker=True, leakers=(0,)), un(3, helper=True, killed=5), un(4)])); w = R.WEIGHTS['mix']
+        lay = w['lay'] * 100 / 2000                                   # seat(): 100 layers more every round
+        self.assertEqual(len(x), 15)
+        self.assertAlmostEqual(x[1], w['clean'] / 13 + lay); self.assertAlmostEqual(x[2], lay)
+        self.assertAlmostEqual(x[3], w['clean'] / 13 + lay + w['help'] * 0.5 / 2); self.assertAlmostEqual(x[14], lay)
+
+    def test_the_rounds_add_up_to_the_terms(self):
+        dead = [[r, 25, 1, 5, 8, 10 * r] for r in range(1, 6)]; high = [[r, 25, 1, 5, 8, 300 * r] for r in range(1, 16)]
+        for g in (seat(), seat([un(2, leaker=True, leakers=(0,))]), seat([un(3, helper=True, killed=5), un(4), un(14, helper=True, killed=3)]),
+                  seat([], dead, team=0, hcl=False, hc=0, dead=True), seat([], high)):
+            p = R.parts(g)
+            for role, w in R.WEIGHTS.items():
+                self.assertAlmostEqual(sum(R.rounds(role, g)), sum(w.get(k, 0) * p[k] for k in ('clean', 'help', 'lay')))
+        self.assertEqual(sum(R.rounds('mix', {'real': None})), 0)
+
+    def test_the_final_assault_kill_is_paid_in_round_14(self):
+        g = seat(); a = R.rounds('cast', g); g['real']['coop'].update(faRem=0.8, hcRem=0.6); b = R.rounds('cast', g)
+        self.assertAlmostEqual(b[14] - a[14], 16 * 0.8 / 2); self.assertAlmostEqual(sum(b) - sum(a), 16 * 0.8 / 2)
+
+    def test_steps(self):   # a round's part (less its mean) falls on the round's last step, and the match's total stays
+        import numpy as np
+        x, mu = np.zeros(15), np.zeros(15); x[1], x[2], x[4], mu[2] = 3, 5, 7, 1
+        y = T.early([0, 1, 1, 2, 2, 5], x, mu)
+        np.testing.assert_allclose(y, [0, 0, 3, 0, 4 + 7, -14])       # round 4 without a step: the last step before it
+
+    def test_a_seat_out_early(self):
+        import numpy as np
+        mu = np.ones(15); mu[0] = 0; y = T.early([1, 1, 2], np.zeros(15), mu); np.testing.assert_allclose(y, [0, -1, 1])
 
 
 if __name__ == '__main__': unittest.main()
