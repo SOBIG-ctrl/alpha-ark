@@ -1,0 +1,6 @@
+iter 0 band band_fund seats 200 R 18.984 hcDmg 0.2318 faDmg 0.2324 steps 56079 pl 0.0025 vl 0.002 ev 0.327 ent 0.688 kl 0.0003 klBC 0.000 clip 0.002
+iter 1 band band_fund seats 200 R 19.463 hcDmg 0.2370 faDmg 0.2358 steps 54796 pl 0.0038 vl 0.002 ev 0.264 ent 0.697 kl 0.0013 klBC 0.001 clip 0.006
+iter 2 band band_fund seats 200 R 19.214 hcDmg 0.2288 faDmg 0.2521 steps 56055 pl 0.0009 vl 0.003 ev 0.279 ent 0.708 kl 0.0006 klBC 0.001 clip 0.009
+iter 3 band band_fund seats 200 R 19.310 hcDmg 0.2423 faDmg 0.2472 steps 55983 pl -0.0032 vl 0.003 ev 0.290 ent 0.693 kl 0.0160 klBC 0.017 clip 0.120
+iter 4 band band_fund seats 200 R 19.392 hcDmg 0.2227 faDmg 0.2297 steps 56094 pl -0.0049 vl 0.003 ev 0.351 ent 0.702 kl 0.0111 klBC 0.030 clip 0.089
+iter 5 band band_fund seats 200 R 19.220 hcDmg 0.2472 faDmg 0.2444 steps 56461 pl 0.0062 vl 0.003 ev 0.395 ent 0.708 kl 0.0084 klBC 0.046 clip 0.077

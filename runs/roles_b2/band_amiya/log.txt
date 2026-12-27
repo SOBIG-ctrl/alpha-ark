@@ -1,0 +1,6 @@
+iter 0 band band_amiya seats 200 R 15.863 hcDmg 0.1982 faDmg 0.1994 steps 50643 pl -0.0018 vl 0.002 ev 0.107 ent 0.642 kl 0.0006 klBC 0.001 clip 0.004
+iter 1 band band_amiya seats 200 R 16.044 hcDmg 0.1827 faDmg 0.1838 steps 50916 pl -0.0003 vl 0.002 ev 0.087 ent 0.631 kl 0.0009 klBC 0.001 clip 0.007
+iter 2 band band_amiya seats 200 R 15.989 hcDmg 0.1749 faDmg 0.1932 steps 50882 pl -0.0012 vl 0.003 ev 0.150 ent 0.627 kl 0.0014 klBC 0.001 clip 0.006
+iter 3 band band_amiya seats 200 R 16.080 hcDmg 0.2051 faDmg 0.2071 steps 50699 pl 0.0011 vl 0.003 ev 0.119 ent 0.648 kl 0.0172 klBC 0.016 clip 0.123
+iter 4 band band_amiya seats 200 R 16.055 hcDmg 0.1983 faDmg 0.2036 steps 50931 pl 0.0032 vl 0.003 ev 0.191 ent 0.657 kl 0.0112 klBC 0.027 clip 0.090
+iter 5 band band_amiya seats 200 R 15.740 hcDmg 0.1834 faDmg 0.1814 steps 50329 pl 0.0005 vl 0.003 ev 0.252 ent 0.643 kl 0.0091 klBC 0.036 clip 0.076
