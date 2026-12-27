@@ -5,7 +5,7 @@
 ROLES       band=role,… : the strategies trained and their roles (default: the first batch of the design)
 FIXED_NETS  band=<net export>,… : strategies that play along with a frozen net (default none; e.g.
             band_bonus=models/econ-v0.3.2)
-INIT        the starting weights (default models/econ-v0.3.2.pt)
+INIT        the starting weights (default models/econ-v0.3.2.pt); also <run>/<band>/state.pt of a co-op run, as the start and KL reference of every trained strategy
 FROM        another run dir: a fresh run starts from its nets and optimizers (<FROM>/<band>/state.pt) at its next iteration, with the value
             mapped onto the present scores again; keep it set when the run is resumed
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
@@ -72,6 +72,8 @@ def patch_source(src, bands, fixed):
     for old, new in (
             ("COOP_BANDS = ['band_bonus', 'band_fund', 'band_amiya', 'band_takecare']", f'COOP_BANDS = {bands!r}'),
             ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
+            # an INIT that is itself a co-op net has the teammate tensors
+            ("net = load_init().to(dev); ref = load_init().to(dev)", "net = load_init(team=True).to(dev); ref = load_init(team=True).to(dev)"),
             ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); CALIBRATE(it, R, B); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
             ("pt['cR'][ok] * REW\n    return r\n", "pt['cR'][ok] * REW\n    return r + EARLY(R)[idx]\n"),
             ("coop_stats(it, 'eval', eg)", "coop_stats(it, 'eval', eg); ROLE_LOG(it, 'eval', eg, ROLL_BASE)")):
