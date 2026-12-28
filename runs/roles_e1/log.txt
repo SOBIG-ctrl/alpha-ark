@@ -10,3 +10,7 @@ iter 44 games 3200 err 0 R 7.411 median 6.609 steps 229056 dead 0.001 fa 0.999 h
 iter 44 band band_bonus seats 800 R 21.815 hcDmg 0.3636 faDmg 0.3565 steps 229056 pl -0.0002 vl 0.007 ev 0.432 ent 0.718 kl 0.0053 klBC 0.402 clip 0.060
 iter 45 games 3200 err 0 R 7.465 median 6.608 steps 228825 dead 0.001 fa 0.999 hid 0.998 hc 0.989 tb 0.000 roll 1205s 1844s upd 638s | greedy eval 100: R 7.282 median 6.106 dead 0.010 fa 0.990 hid 0.980 hc 0.950 tb 0.000 per band band_bonus 22.362
 iter 45 band band_bonus seats 800 R 22.018 hcDmg 0.3693 faDmg 0.3531 steps 228825 pl -0.0017 vl 0.006 ev 0.457 ent 0.710 kl 0.0058 klBC 0.395 clip 0.059
+iter 46 games 3200 err 0 R 7.444 median 6.649 steps 228673 dead 0.003 fa 0.998 hid 0.995 hc 0.988 tb 0.000 roll 1219s 1858s upd 638s
+iter 46 band band_bonus seats 800 R 21.731 hcDmg 0.3642 faDmg 0.3488 steps 228673 pl 0.0003 vl 0.006 ev 0.456 ent 0.709 kl 0.0061 klBC 0.405 clip 0.063
+iter 47 games 3200 err 0 R 7.426 median 6.657 steps 228989 dead 0.004 fa 0.995 hid 0.991 hc 0.985 tb 0.000 roll 1181s 1837s upd 654s | greedy eval 100: R 7.424 median 6.260 dead 0.000 fa 1.000 hid 0.990 hc 0.990 tb 0.000 per band band_bonus 22.499
+iter 47 band band_bonus seats 800 R 22.360 hcDmg 0.3711 faDmg 0.3613 steps 228989 pl 0.0005 vl 0.006 ev 0.457 ent 0.696 kl 0.0057 klBC 0.417 clip 0.063
