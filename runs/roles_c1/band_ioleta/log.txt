@@ -10,3 +10,11 @@ iter 8 band band_ioleta seats 200 R 14.783 hcDmg 0.1498 faDmg 0.1696 steps 50180
 iter 9 band band_ioleta seats 200 R 15.176 hcDmg 0.1721 faDmg 0.1924 steps 50647 pl -0.0060 vl 0.003 ev 0.189 ent 0.545 kl 0.0087 klBC 0.085 clip 0.070
 iter 10 band band_ioleta seats 200 R 15.446 hcDmg 0.1694 faDmg 0.1785 steps 50574 pl -0.0059 vl 0.003 ev 0.132 ent 0.565 kl 0.0068 klBC 0.096 clip 0.069
 iter 11 band band_ioleta seats 200 R 15.237 hcDmg 0.1736 faDmg 0.1817 steps 50335 pl 0.0020 vl 0.003 ev 0.273 ent 0.552 kl 0.0057 klBC 0.096 clip 0.059
+iter 12 band band_ioleta seats 200 R 15.093 hcDmg 0.1563 faDmg 0.1692 steps 50340 pl 0.0011 vl 0.003 ev 0.127 ent 0.540 kl 0.0067 klBC 0.107 clip 0.065
+iter 13 band band_ioleta seats 200 R 15.359 hcDmg 0.1753 faDmg 0.1851 steps 49599 pl 0.0014 vl 0.003 ev 0.226 ent 0.533 kl 0.0059 klBC 0.115 clip 0.059
+iter 14 band band_ioleta seats 200 R 15.313 hcDmg 0.1653 faDmg 0.1779 steps 51431 pl -0.0011 vl 0.003 ev 0.281 ent 0.552 kl 0.0086 klBC 0.110 clip 0.073
+iter 15 band band_ioleta seats 200 R 15.447 hcDmg 0.1670 faDmg 0.1788 steps 50438 pl -0.0084 vl 0.003 ev 0.207 ent 0.557 kl 0.0060 klBC 0.130 clip 0.060
+iter 16 band band_ioleta seats 200 R 15.500 hcDmg 0.1722 faDmg 0.1804 steps 49934 pl -0.0041 vl 0.003 ev 0.233 ent 0.560 kl 0.0060 klBC 0.133 clip 0.064
+iter 17 band band_ioleta seats 200 R 14.654 hcDmg 0.1566 faDmg 0.1713 steps 49106 pl -0.0043 vl 0.003 ev 0.400 ent 0.547 kl 0.0065 klBC 0.146 clip 0.061
+iter 18 band band_ioleta seats 200 R 15.231 hcDmg 0.1533 faDmg 0.1754 steps 48912 pl -0.0059 vl 0.003 ev 0.246 ent 0.538 kl 0.0065 klBC 0.156 clip 0.063
+iter 19 band band_ioleta seats 200 R 15.135 hcDmg 0.1750 faDmg 0.1845 steps 49438 pl 0.0002 vl 0.003 ev 0.226 ent 0.541 kl 0.0077 klBC 0.162 clip 0.062

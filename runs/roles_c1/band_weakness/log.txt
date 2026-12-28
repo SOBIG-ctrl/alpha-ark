@@ -10,3 +10,11 @@ iter 8 band band_weakness seats 200 R 15.966 hcDmg 0.1562 faDmg 0.1765 steps 501
 iter 9 band band_weakness seats 200 R 15.828 hcDmg 0.1589 faDmg 0.1837 steps 50242 pl 0.0046 vl 0.003 ev 0.228 ent 0.583 kl 0.0068 klBC 0.078 clip 0.073
 iter 10 band band_weakness seats 200 R 16.334 hcDmg 0.1668 faDmg 0.1851 steps 50356 pl -0.0028 vl 0.003 ev 0.217 ent 0.570 kl 0.0067 klBC 0.077 clip 0.068
 iter 11 band band_weakness seats 200 R 16.232 hcDmg 0.1623 faDmg 0.1738 steps 50426 pl 0.0044 vl 0.003 ev 0.271 ent 0.578 kl 0.0062 klBC 0.095 clip 0.067
+iter 12 band band_weakness seats 200 R 16.327 hcDmg 0.1810 faDmg 0.1978 steps 50591 pl 0.0012 vl 0.003 ev 0.170 ent 0.569 kl 0.0067 klBC 0.095 clip 0.064
+iter 13 band band_weakness seats 200 R 16.125 hcDmg 0.1653 faDmg 0.1850 steps 49917 pl -0.0018 vl 0.003 ev 0.232 ent 0.566 kl 0.0087 klBC 0.110 clip 0.068
+iter 14 band band_weakness seats 200 R 16.305 hcDmg 0.1682 faDmg 0.1900 steps 50710 pl -0.0030 vl 0.003 ev 0.292 ent 0.549 kl 0.0074 klBC 0.116 clip 0.065
+iter 15 band band_weakness seats 200 R 16.093 hcDmg 0.1687 faDmg 0.1804 steps 51202 pl -0.0045 vl 0.003 ev 0.221 ent 0.562 kl 0.0070 klBC 0.123 clip 0.064
+iter 16 band band_weakness seats 200 R 15.949 hcDmg 0.1590 faDmg 0.1811 steps 51151 pl 0.0025 vl 0.003 ev 0.290 ent 0.571 kl 0.0069 klBC 0.141 clip 0.065
+iter 17 band band_weakness seats 200 R 16.206 hcDmg 0.1615 faDmg 0.2036 steps 50334 pl 0.0019 vl 0.003 ev 0.341 ent 0.558 kl 0.0070 klBC 0.134 clip 0.064
+iter 18 band band_weakness seats 200 R 16.504 hcDmg 0.1574 faDmg 0.1858 steps 50304 pl -0.0011 vl 0.003 ev 0.237 ent 0.551 kl 0.0051 klBC 0.135 clip 0.058
+iter 19 band band_weakness seats 200 R 16.418 hcDmg 0.1577 faDmg 0.1807 steps 50147 pl 0.0009 vl 0.003 ev 0.160 ent 0.556 kl 0.0063 klBC 0.150 clip 0.060
