@@ -1,0 +1,1 @@
+{"out":"/home/user/alpha-ark/runs/roles_c1-start/eval100","mode":"policy","games":400,"errors":0,"N":105991,"K":3988450,"D":2350,"R":19.679,"median":20,"dmg":673.418,"surv":5.548,"sec":154,"dead":0,"faWin":0.99,"hidden":0.98,"hcClear":0.96,"fa":0.994,"hc":0.9739,"gen":{"picks":5968,"changed":5894,"applied":5894,"fallback":0,"errors":0},"diy5":0.52,"diy6":0,"diyNone":0.48}
