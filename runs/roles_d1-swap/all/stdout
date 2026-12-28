@@ -1,0 +1,1 @@
+{"out":"/home/user/alpha-ark/runs/roles_d1-swap/all","mode":"policy","games":1600,"errors":0,"N":424596,"K":15909422,"D":2350,"R":19.821,"median":20,"dmg":637.967,"surv":5.402,"sec":576,"dead":0,"faWin":0.995,"hidden":0.985,"hcClear":0.9725,"fa":0.9982,"hc":0.9839,"gen":{"picks":23892,"changed":23553,"applied":23553,"fallback":0,"errors":0},"diy5":0.52,"diy6":0,"diyNone":0.48}
