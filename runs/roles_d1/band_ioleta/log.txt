@@ -17,3 +17,4 @@ iter 55 band band_ioleta seats 200 R 15.447 hcDmg 0.1766 faDmg 0.1749 steps 4947
 iter 56 band band_ioleta seats 200 R 15.519 hcDmg 0.1637 faDmg 0.1731 steps 49653 pl -0.0056 vl 0.003 ev 0.302 ent 0.536 kl 0.0073 klBC 0.349 clip 0.065
 iter 57 band band_ioleta seats 200 R 15.660 hcDmg 0.1487 faDmg 0.1588 steps 50258 pl -0.0053 vl 0.003 ev 0.273 ent 0.543 kl 0.0093 klBC 0.340 clip 0.065
 iter 58 band band_ioleta seats 200 R 15.810 hcDmg 0.1579 faDmg 0.1737 steps 49804 pl 0.0027 vl 0.003 ev 0.226 ent 0.539 kl 0.0061 klBC 0.371 clip 0.062
+iter 59 band band_ioleta seats 200 R 15.881 hcDmg 0.1644 faDmg 0.1744 steps 50602 pl 0.0013 vl 0.003 ev 0.224 ent 0.560 kl 0.0065 klBC 0.344 clip 0.059

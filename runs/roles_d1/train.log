@@ -87,3 +87,12 @@ iter 58 band band_ioleta seats 200 R 15.810 hcDmg 0.1579 faDmg 0.1737 steps 4980
 iter 58 band band_weakness seats 200 R 16.753 hcDmg 0.1588 faDmg 0.1789 steps 51710 pl -0.0048 vl 0.003 ev 0.237 ent 0.549 kl 0.0064 klBC 0.324 clip 0.059
 stop file: ending after iteration 58
 segment 2 rc=0 Mon Dec 28 07:04:05 UTC 2026
+train_roles: {'band_bonus': 'cast', 'band_ioleta': 'defend', 'band_weakness': 'defend'}, fixed ['band_fund'], init {'band_bonus': 'runs/roles_b3', 'band_ioleta': 'runs/roles_c1', 'band_weakness': 'runs/roles_c1'}; R = role score
+ppo_attn --coop-nets: start 59 mode mode_multi_abyss iters 60 games 200 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_bonus band_ioleta band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 59 games 800 err 0 R 7.338 median 6.181 steps 216934 dead 0.000 fa 1.000 hid 0.980 hc 0.970 tb 0.000 roll 299s 628s upd 328s | greedy eval 100: R 7.458 median 6.203 dead 0.000 fa 1.000 hid 1.000 hc 0.980 tb 0.000 per band band_bonus 22.949 band_ioleta 15.208 band_weakness 16.445
+iter 59 band band_bonus seats 200 R 22.463 hcDmg 0.4015 faDmg 0.3730 steps 59246 pl -0.0018 vl 0.007 ev 0.481 ent 0.718 kl 0.0063 klBC 0.460 clip 0.061
+iter 59 band band_ioleta seats 200 R 15.881 hcDmg 0.1644 faDmg 0.1744 steps 50602 pl 0.0013 vl 0.003 ev 0.224 ent 0.560 kl 0.0065 klBC 0.344 clip 0.059
+iter 59 band band_weakness seats 200 R 16.162 hcDmg 0.1404 faDmg 0.1677 steps 50986 pl -0.0019 vl 0.003 ev 0.280 ent 0.553 kl 0.0061 klBC 0.336 clip 0.063
+segment 3 rc=0 Mon Dec 28 07:17:28 UTC 2026
