@@ -1,0 +1,13 @@
+train_roles: {'band_bonus': 'cast'}, fixed ['band_fund', 'band_amiya', 'band_takecare'], init runs/roles_b3; R = role score
+ppo_attn --coop-nets: start 40 mode mode_multi_abyss iters 48 games 800 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_bonus coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+value calibrated: {'band_bonus': '×1.111 -0.390'}
+iter 40 games 3200 err 0 R 7.413 median 6.714 steps 227906 dead 0.000 fa 0.999 hid 0.990 hc 0.984 tb 0.000 roll 1141s 1801s upd 659s
+iter 40 band band_bonus seats 800 R 21.693 hcDmg 0.3621 faDmg 0.3471 steps 227906 pl -0.0026 vl 0.007 ev 0.386 ent 0.729 kl 0.0055 klBC 0.373 clip 0.061
+iter 41 games 3200 err 0 R 7.411 median 6.758 steps 228050 dead 0.001 fa 0.998 hid 0.990 hc 0.981 tb 0.000 roll 1135s 1768s upd 632s | greedy eval 100: R 7.469 median 6.601 dead 0.000 fa 1.000 hid 1.000 hc 0.990 tb 0.000 per band band_bonus 22.568
+iter 41 band band_bonus seats 800 R 21.669 hcDmg 0.3590 faDmg 0.3536 steps 228050 pl -0.0003 vl 0.007 ev 0.437 ent 0.735 kl 0.0057 klBC 0.362 clip 0.060
+iter 42 games 3200 err 0 R 7.407 median 6.664 steps 227573 dead 0.001 fa 0.996 hid 0.990 hc 0.981 tb 0.000 roll 1155s 1793s upd 637s
+iter 42 band band_bonus seats 800 R 21.707 hcDmg 0.3661 faDmg 0.3494 steps 227573 pl -0.0026 vl 0.006 ev 0.462 ent 0.714 kl 0.0059 klBC 0.365 clip 0.062
+stop file: ending after iteration 42
+segment 1 rc=0 Mon Dec 28 10:10:49 UTC 2026
