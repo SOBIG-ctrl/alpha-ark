@@ -1,0 +1,1 @@
+{"out":"/home/user/alpha-ark/runs/roles_e1-swap/base","mode":"policy","games":1600,"errors":0,"N":424324,"K":15781296,"D":2350,"R":19.902,"median":20,"dmg":711.748,"surv":5.685,"sec":596,"dead":0,"faWin":0.9975,"hidden":0.9925,"hcClear":0.9825,"fa":1,"hc":0.9902,"gen":{"picks":23934,"changed":23621,"applied":23621,"fallback":0,"errors":0},"diy5":0.482,"diy6":0,"diyNone":0.517}
