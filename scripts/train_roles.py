@@ -5,9 +5,11 @@
 ROLES       band=role,… : the strategies trained and their roles (default: the first batch of the design)
 FIXED_NETS  band=<net export>,… : strategies that play along with a frozen net (default none; e.g.
             band_bonus=models/econ-v0.3.2)
-INIT        the starting weights (default models/econ-v0.3.2.pt); also <run>/<band>/state.pt of a co-op run, as the start and KL reference of every trained strategy
+INIT        the starting weights (default models/econ-v0.3.2.pt); also <run>/<band>/state.pt of a co-op run, as the
+            start and KL reference; one path for every trained strategy, or band=path,… naming each
 FROM        another run dir: a fresh run starts from its nets and optimizers (<FROM>/<band>/state.pt) at its next iteration, with the value
-            mapped onto the present scores again; keep it set when the run is resumed
+            mapped onto the present scores again; keep it set when the run is resumed. band=run dir,… takes each strategy from its own run; the
+            iterations then count on from the latest of them
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
 the iteration. ITERS is the total, not the number to add.
@@ -46,18 +48,29 @@ def early(rounds, x, mu):
     return y
 
 
+def per_band(s, bands):
+    """INIT / FROM: a path as it is, band=path,… → {band: path}"""
+    if '=' not in s: return s
+    out = dict(x.strip().split('=', 1) for x in s.split(',') if x.strip())
+    if set(out) != set(bands): sys.exit(f'train_roles: {s!r} names {sorted(out)}, not {sorted(bands)}')
+    return out
+
+
 def continue_from(src, run, bands):
-    """copy the bands' state.pt of another run into a run that has none yet → the first iteration to train"""
+    """copy the bands' state.pt of another run (or {band: run}) into a run that has none yet → the first iteration to train"""
     import torch
-    ps = {b: os.path.join(src, b, 'state.pt') for b in bands}
+    many = isinstance(src, dict)
+    if many and set(src) != set(bands): sys.exit(f'train_roles: FROM names {sorted(src)}, not {sorted(bands)}')
+    ps = {b: os.path.join(src[b] if many else src, b, 'state.pt') for b in bands}
     for p in ps.values():
         if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
-    its = {torch.load(p, map_location='cpu', weights_only=False)['iter'] for p in ps.values()}
-    if len(its) != 1: sys.exit(f'train_roles: the nets of {src} are at different iterations: {sorted(its)}')
+    its = {torch.load(p, map_location='cpu', weights_only=False)['iter'] for p in ps.values()}; last = max(its)
+    if len(its) != 1 and not many: sys.exit(f'train_roles: the nets of {src} are at different iterations: {sorted(its)}')
     for b, p in ps.items():
         q = os.path.join(run, b, 'state.pt')
-        if not os.path.exists(q): os.makedirs(os.path.dirname(q), exist_ok=True); shutil.copy(p, q)
-    return its.pop() + 1
+        if os.path.exists(q): continue
+        os.makedirs(os.path.dirname(q), exist_ok=True); s = torch.load(p, map_location='cpu', weights_only=False); s['iter'] = last; torch.save(s, q)
+    return last + 1
 
 
 def scale_head(last, a, c):
@@ -74,6 +87,8 @@ def patch_source(src, bands, fixed):
             ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
             # an INIT that is itself a co-op net has the teammate tensors
             ("net = load_init().to(dev); ref = load_init().to(dev)", "net = load_init(team=True).to(dev); ref = load_init(team=True).to(dev)"),
+            # each strategy's own start and KL reference
+            ("    bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n", "    global init\n    init = INITS[b]; bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n"),
             ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); CALIBRATE(it, R, B); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
             ("pt['cR'][ok] * REW\n    return r\n", "pt['cR'][ok] * REW\n    return r + EARLY(R)[idx]\n"),
             ("coop_stats(it, 'eval', eg)", "coop_stats(it, 'eval', eg); ROLE_LOG(it, 'eval', eg, ROLL_BASE)")):
@@ -87,20 +102,21 @@ def main():
     roles = role_reward.parse_roles(os.environ.get('ROLES', 'band_bonus=cast,band_fund=mix,band_amiya=defend,band_takecare=mix'))
     fixed = dict(x.split('=', 1) for x in os.environ.get('FIXED_NETS', '').split(',') if x)
     fixed = {b: os.path.join(ROOT, p) for b, p in fixed.items()}
-    init = os.path.join(ROOT, os.environ.get('INIT', 'models/econ-v0.3.2.pt'))
+    init = per_band(os.environ.get('INIT', 'models/econ-v0.3.2.pt'), roles); one = not isinstance(init, dict)
+    inits = {b: os.path.join(ROOT, init if one else init[b]) for b in roles}
     if set(roles) & set(fixed): sys.exit(f'train_roles: both trained and fixed: {set(roles) & set(fixed)}')
-    for p in [init, *fixed.values()]:
+    for p in [*inits.values(), *fixed.values()]:
         if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
     early_on = os.environ.get('EARLY', '1') == '1'
     for k, v in DEFAULTS.items(): os.environ.setdefault(k, str(v))
     src_run = os.environ.get('FROM'); first = 0
     os.makedirs(run, exist_ok=True)
-    conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(init, ROOT), weights=role_reward.WEIGHTS, early=early_on)
-    if src_run: conf['from'] = os.path.relpath(os.path.abspath(src_run), ROOT)
+    conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(os.path.join(ROOT, init), ROOT) if one else init, weights=role_reward.WEIGHTS, early=early_on)
+    if src_run: src_run = per_band(src_run, roles); conf['from'] = src_run if isinstance(src_run, dict) else os.path.relpath(os.path.abspath(src_run), ROOT)
     cp = os.path.join(run, 'roles.json')
     if os.path.exists(cp):
         if json.load(open(cp)) != conf: sys.exit(f'train_roles: {cp} was written with other roles, nets or weights; use another run dir')
-    if src_run: first = continue_from(os.path.abspath(src_run), run, roles)
+    if src_run: first = continue_from(src_run, run, roles)
     json.dump(conf, open(cp, 'w'), indent=1)
 
     def role_log(it, kind, games, base):
@@ -149,9 +165,9 @@ def main():
     if not full_net.REAL_RW: sys.exit('train_roles: source scripts/cloud_coop_env.sh first')
     full_net.game_R = lambda g: role_reward.score(roles[g['band']], role_reward.parts(g)) if g.get('band') in roles else 0.0
     src = patch_source(open(PPO, encoding='utf-8').read(), list(roles), fixed)
-    sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', init, run, *rest]
+    sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', next(iter(inits.values())), run, *rest]
     print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf.get("from", conf["init"])}; R = role score', flush=True)
-    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps})
+    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps, 'INITS': inits})
 
 
 if __name__ == '__main__': main()

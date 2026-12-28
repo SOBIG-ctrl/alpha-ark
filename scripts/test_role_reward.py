@@ -44,16 +44,27 @@ class Parts(unittest.TestCase):
         c['hcRem'] = None; self.assertAlmostEqual(R.parts(g)['fast'], 0.4)
         self.assertNotIn('hc', R.WEIGHTS['cast'])                      # the damage share is only logged
 
+    def test_own_boss_speed(self):   # the seat's damage in boss pools per full countdown, over 4; the two bosses' mean
+        g = seat(); c = g['real']['coop']; c.update(faDmg=0.5, faRem=0.75, hcDmg=0.4, hcRem=0.5); self.assertAlmostEqual(R.parts(g)['dps'], (2.0 + 0.8) / 2 / 4)
+        c.update(hcRem=None); self.assertAlmostEqual(R.parts(g)['dps'], (2.0 + 0.4) / 2 / 4)      # not killed: the whole countdown
+        c.update(faDmg=1.0, faRem=0.99, hcDmg=1.0, hcRem=0.99); self.assertEqual(R.parts(g)['dps'], 1)
+
+    def test_a_weaker_team_does_not_raise_it(self):   # the same own damage per second, half the team's: the share doubles, dps stays
+        a, b = seat(), seat(); a['real']['coop'].update(faDmg=0.25, faRem=0.75, hcDmg=0); b['real']['coop'].update(faDmg=0.5, faRem=0.5, hcDmg=0)
+        self.assertAlmostEqual(R.parts(a)['dps'], R.parts(b)['dps'])
+
     def test_no_record(self): self.assertEqual(set(R.parts({'real': None}).values()), {0.0})
 
 
 class Score(unittest.TestCase):
     def test_weights(self):
         one = dict.fromkeys(R.KEYS, 1.0)
-        self.assertEqual([R.score(r, one) for r in ('defend', 'cast', 'mix')], [26, 38, 32])
+        self.assertEqual([R.score(r, one) for r in ('defend', 'cast', 'mix')], [26, 42, 34])
         for k in R.KEYS: self.assertEqual(R.WEIGHTS['mix'].get(k, 0), (R.WEIGHTS['defend'].get(k, 0) + R.WEIGHTS['cast'].get(k, 0)) / 2)
 
-    def test_the_cast_role_is_about_layers(self): self.assertEqual((R.WEIGHTS['cast']['lay'], R.WEIGHTS['cast']['fast']), (24, 8))
+    def test_the_cast_role_is_about_layers(self):
+        self.assertEqual((R.WEIGHTS['cast']['lay'], R.WEIGHTS['cast']['dps'], R.WEIGHTS['cast']['fast']), (20, 12, 4))
+        self.assertEqual(max(R.WEIGHTS['cast'], key=R.WEIGHTS['cast'].get), 'lay')
 
     def test_roles(self):
         self.assertEqual(R.parse_roles('band_amiya=defend,band_fund=cast'), {'band_amiya': 'defend', 'band_fund': 'cast'})
@@ -106,6 +117,10 @@ class Rounds(unittest.TestCase):
         w = R.WEIGHTS['cast']['fast']
         self.assertAlmostEqual(b[14] - a[14], w * 0.8 / 2); self.assertAlmostEqual(sum(b) - sum(a), w * 0.8 / 2)
 
+    def test_the_own_final_assault_speed_is_paid_in_round_14(self):
+        g = seat(hc=0.4); a = R.rounds('cast', g); g['real']['coop'].update(faDmg=0.5); b = R.rounds('cast', g)   # not killed: 0.5 pools per countdown
+        self.assertAlmostEqual(b[14] - a[14], R.WEIGHTS['cast']['dps'] * 0.5 / 4 / 2); self.assertAlmostEqual(sum(b) - sum(a), b[14] - a[14])
+
     def test_steps(self):   # a round's part (less its mean) falls on the round's last step, and the match's total stays
         import numpy as np
         x, mu = np.zeros(15), np.zeros(15); x[1], x[2], x[4], mu[2] = 3, 5, 7, 1
@@ -137,6 +152,18 @@ class Continue(unittest.TestCase):
         torch.save({'iter': 5}, os.path.join(self.a, 'q', 'state.pt'))
         with self.assertRaises(SystemExit): T.continue_from(self.a, self.b, ['p', 'q'])
         self.assertFalse(os.path.exists(self.b))
+
+    def test_several_runs_go_on_from_the_latest_iteration(self):
+        import torch
+        c = os.path.join(self.t.name, 'c'); os.makedirs(os.path.join(c, 'q')); torch.save({'iter': 39, 'net': 1}, os.path.join(c, 'q', 'state.pt'))
+        self.assertEqual(T.continue_from({'p': self.a, 'q': c}, self.b, ['p', 'q']), 40)
+        s = [torch.load(os.path.join(self.b, x, 'state.pt')) for x in 'pq']; self.assertEqual([x['iter'] for x in s], [39, 39]); self.assertEqual(s[1]['net'], 1)
+        with self.assertRaises(SystemExit): T.continue_from({'p': self.a}, self.b, ['p', 'q'])
+
+    def test_per_band(self):
+        self.assertEqual(T.per_band('models/x.pt', ['p', 'q']), 'models/x.pt')
+        self.assertEqual(T.per_band('p=a/s.pt,q=b/s.pt', ['p', 'q']), {'p': 'a/s.pt', 'q': 'b/s.pt'})
+        with self.assertRaises(SystemExit): T.per_band('p=a/s.pt', ['p', 'q'])
 
 
 if __name__ == '__main__': unittest.main()

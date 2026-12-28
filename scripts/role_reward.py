@@ -5,8 +5,9 @@ import sys
 ROUNDS = 13          # the normal rounds; 14 = the Final Assault
 TEAM_LP = 90.0       # the four starting LP together
 LAYERS = 2000.0
-KEYS = ('clean', 'help', 'lp', 'clear', 'fast', 'lay', 'hc')   # hc, the seat's share of the Hidden Core damage, is only logged
-WEIGHTS = {'defend': dict(clean=10, help=8, lp=4, clear=4), 'cast': dict(clean=2, clear=4, fast=8, lay=24)}
+BOSS_RATE = 4.0      # own damage that would empty a boss four times within its countdown scores 1
+KEYS = ('clean', 'help', 'lp', 'clear', 'fast', 'lay', 'dps', 'hc')   # hc, the seat's share of the Hidden Core damage, is only logged
+WEIGHTS = {'defend': dict(clean=10, help=8, lp=4, clear=4), 'cast': dict(clean=2, clear=4, fast=4, lay=20, dps=12)}
 WEIGHTS['mix'] = {k: (WEIGHTS['defend'].get(k, 0) + WEIGHTS['cast'].get(k, 0)) / 2 for k in KEYS}
 
 
@@ -30,6 +31,12 @@ def _record(g):
 def _layers(row): return min(1.0, (row[5] if len(row) > 5 else 0) / LAYERS)
 
 
+def _rate(c, k):
+    """the seat's own speed on a boss (k fa / hc): its damage in boss pools per full countdown, over BOSS_RATE. Unlike its share of the
+    damage it does not rise when the teammates get weaker, and the seats' rates add up to the kill's speed"""
+    return min(1.0, float(c.get(k + 'Dmg') or 0) / max(0.05, 1 - (c.get(k + 'Rem') or 0)) / BOSS_RATE)
+
+
 def parts(g):
     """a seat's terms, each 0 … 1"""
     rec = _record(g)
@@ -37,12 +44,13 @@ def parts(g):
     r, c, leaked, done = rec
     clean = 1 - len(leaked) / ROUNDS; row = next((x for x in r['lp'] if x[0] == ROUNDS + 1), r['lp'][-1])
     return dict(clean=clean, help=sum(x for _, x in done) / len(done) if done else clean, lp=min(1.0, max(0.0, c.get('teamLp') or 0) / TEAM_LP),
-                clear=float(bool(r.get('hcl'))), fast=((c.get('faRem') or 0) + (c.get('hcRem') or 0)) / 2, lay=_layers(row), hc=float(c.get('hcDmg') or 0))
+                clear=float(bool(r.get('hcl'))), fast=((c.get('faRem') or 0) + (c.get('hcRem') or 0)) / 2, lay=_layers(row),
+                dps=(_rate(c, 'fa') + _rate(c, 'hc')) / 2, hc=float(c.get('hcDmg') or 0))
 
 
 def rounds(role, g):
     """[round] → the points round 0 … 14 already decides: clean and help of the round, the layers gained since the round before (noted
-    when the prep ends) and, in 14, the Final Assault's kill time. The team's LP, the clear and the Hidden Core's kill time stay for
+    when the prep ends) and, in 14, the Final Assault's kill time and own speed. The team's LP, the clear and the Hidden Core's part stay for
     the match's end"""
     out = [0.0] * (ROUNDS + 2); rec = _record(g); w = WEIGHTS[role]
     if not rec: return out
@@ -52,7 +60,7 @@ def rounds(role, g):
     last = 0.0
     for row in r['lp']:
         if row[0] <= ROUNDS + 1: out[row[0]] += W('lay') * (_layers(row) - last); last = _layers(row)
-    out[ROUNDS + 1] += W('fast') * (c.get('faRem') or 0) / 2
+    out[ROUNDS + 1] += (W('fast') * (c.get('faRem') or 0) + W('dps') * _rate(c, 'fa')) / 2
     return out
 
 
