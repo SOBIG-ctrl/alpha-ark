@@ -7,3 +7,13 @@ iter 45 band band_weakness seats 200 R 16.385 hcDmg 0.1604 faDmg 0.1861 steps 51
 iter 46 band band_weakness seats 200 R 16.500 hcDmg 0.1481 faDmg 0.1812 steps 51440 pl -0.0033 vl 0.003 ev 0.273 ent 0.568 kl 0.0075 klBC 0.200 clip 0.069
 iter 47 band band_weakness seats 200 R 16.193 hcDmg 0.1578 faDmg 0.1823 steps 51423 pl -0.0020 vl 0.003 ev 0.171 ent 0.564 kl 0.0064 klBC 0.236 clip 0.074
 iter 48 band band_weakness seats 200 R 16.513 hcDmg 0.1608 faDmg 0.1781 steps 51251 pl -0.0083 vl 0.003 ev 0.208 ent 0.554 kl 0.0075 klBC 0.236 clip 0.065
+iter 49 band band_weakness seats 200 R 16.577 hcDmg 0.1547 faDmg 0.1746 steps 51637 pl -0.0019 vl 0.003 ev 0.193 ent 0.572 kl 0.0066 klBC 0.243 clip 0.061
+iter 50 band band_weakness seats 200 R 16.018 hcDmg 0.1501 faDmg 0.1689 steps 51704 pl 0.0030 vl 0.003 ev 0.246 ent 0.548 kl 0.0056 klBC 0.238 clip 0.061
+iter 51 band band_weakness seats 200 R 16.327 hcDmg 0.1635 faDmg 0.1763 steps 51462 pl -0.0015 vl 0.003 ev 0.218 ent 0.543 kl 0.0054 klBC 0.274 clip 0.060
+iter 52 band band_weakness seats 200 R 16.391 hcDmg 0.1407 faDmg 0.1667 steps 51238 pl -0.0004 vl 0.003 ev 0.322 ent 0.549 kl 0.0054 klBC 0.294 clip 0.063
+iter 53 band band_weakness seats 200 R 16.505 hcDmg 0.1467 faDmg 0.1708 steps 52812 pl 0.0003 vl 0.002 ev 0.173 ent 0.557 kl 0.0060 klBC 0.287 clip 0.059
+iter 54 band band_weakness seats 200 R 16.452 hcDmg 0.1471 faDmg 0.1821 steps 51208 pl -0.0241 vl 0.003 ev 0.225 ent 0.549 kl 0.0077 klBC 0.312 clip 0.059
+iter 55 band band_weakness seats 200 R 16.599 hcDmg 0.1624 faDmg 0.1800 steps 50956 pl -0.0006 vl 0.003 ev 0.261 ent 0.532 kl 0.0062 klBC 0.304 clip 0.062
+iter 56 band band_weakness seats 200 R 16.464 hcDmg 0.1599 faDmg 0.1802 steps 51346 pl -0.0090 vl 0.003 ev 0.244 ent 0.564 kl 0.0068 klBC 0.305 clip 0.064
+iter 57 band band_weakness seats 200 R 16.765 hcDmg 0.1541 faDmg 0.1851 steps 50966 pl -0.0015 vl 0.003 ev 0.212 ent 0.552 kl 0.0065 klBC 0.329 clip 0.062
+iter 58 band band_weakness seats 200 R 16.753 hcDmg 0.1588 faDmg 0.1789 steps 51710 pl -0.0048 vl 0.003 ev 0.237 ent 0.549 kl 0.0064 klBC 0.324 clip 0.059

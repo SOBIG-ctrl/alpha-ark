@@ -34,3 +34,43 @@ iter 48 games 800 err 0 R 7.480 median 6.353 steps 215584 dead 0.000 fa 1.000 hi
 iter 48 band band_bonus seats 200 R 22.029 hcDmg 0.3967 faDmg 0.3753 steps 58076 pl -0.0080 vl 0.006 ev 0.452 ent 0.731 kl 0.0049 klBC 0.404 clip 0.060
 iter 48 band band_ioleta seats 200 R 15.738 hcDmg 0.1601 faDmg 0.1727 steps 50176 pl -0.0033 vl 0.003 ev 0.223 ent 0.529 kl 0.0051 klBC 0.237 clip 0.055
 iter 48 band band_weakness seats 200 R 16.513 hcDmg 0.1608 faDmg 0.1781 steps 51251 pl -0.0083 vl 0.003 ev 0.208 ent 0.554 kl 0.0075 klBC 0.236 clip 0.065
+iter 49 games 800 err 0 R 7.451 median 6.145 steps 217329 dead 0.000 fa 1.000 hid 0.995 hc 0.985 tb 0.000 roll 283s 600s upd 316s | greedy eval 100: R 7.333 median 6.415 dead 0.000 fa 0.980 hid 0.980 hc 0.970 tb 0.000 per band band_bonus 22.592 band_ioleta 15.091 band_weakness 16.559
+iter 49 band band_bonus seats 200 R 22.240 hcDmg 0.4067 faDmg 0.3829 steps 58384 pl -0.0022 vl 0.006 ev 0.429 ent 0.724 kl 0.0077 klBC 0.392 clip 0.069
+iter 49 band band_ioleta seats 200 R 15.432 hcDmg 0.1629 faDmg 0.1732 steps 50665 pl -0.0049 vl 0.003 ev 0.205 ent 0.529 kl 0.0055 klBC 0.248 clip 0.060
+iter 49 band band_weakness seats 200 R 16.577 hcDmg 0.1547 faDmg 0.1746 steps 51637 pl -0.0019 vl 0.003 ev 0.193 ent 0.572 kl 0.0066 klBC 0.243 clip 0.061
+iter 50 games 800 err 0 R 7.380 median 6.347 steps 216630 dead 0.000 fa 0.995 hid 0.985 hc 0.980 tb 0.000 roll 305s 652s upd 347s
+iter 50 band band_bonus seats 200 R 22.204 hcDmg 0.3966 faDmg 0.3739 steps 58158 pl -0.0042 vl 0.006 ev 0.495 ent 0.717 kl 0.0058 klBC 0.406 clip 0.060
+iter 50 band band_ioleta seats 200 R 15.688 hcDmg 0.1673 faDmg 0.1902 steps 50538 pl 0.0015 vl 0.003 ev 0.242 ent 0.534 kl 0.0076 klBC 0.263 clip 0.060
+iter 50 band band_weakness seats 200 R 16.018 hcDmg 0.1501 faDmg 0.1689 steps 51704 pl 0.0030 vl 0.003 ev 0.246 ent 0.548 kl 0.0056 klBC 0.238 clip 0.061
+iter 51 games 800 err 0 R 7.424 median 6.221 steps 214050 dead 0.000 fa 1.000 hid 0.995 hc 0.980 tb 0.000 roll 289s 623s upd 333s
+iter 51 band band_bonus seats 200 R 21.940 hcDmg 0.3776 faDmg 0.3584 steps 56554 pl -0.0068 vl 0.007 ev 0.469 ent 0.720 kl 0.0061 klBC 0.435 clip 0.061
+iter 51 band band_ioleta seats 200 R 15.504 hcDmg 0.1701 faDmg 0.1921 steps 49908 pl 0.0036 vl 0.003 ev 0.301 ent 0.539 kl 0.0065 klBC 0.270 clip 0.068
+iter 51 band band_weakness seats 200 R 16.327 hcDmg 0.1635 faDmg 0.1763 steps 51462 pl -0.0015 vl 0.003 ev 0.218 ent 0.543 kl 0.0054 klBC 0.274 clip 0.060
+iter 52 games 800 err 0 R 7.341 median 6.304 steps 214463 dead 0.015 fa 0.985 hid 0.980 hc 0.975 tb 0.000 roll 305s 647s upd 341s
+iter 52 band band_bonus seats 200 R 21.424 hcDmg 0.3887 faDmg 0.3655 steps 57781 pl -0.0006 vl 0.007 ev 0.483 ent 0.728 kl 0.0053 klBC 0.412 clip 0.061
+iter 52 band band_ioleta seats 200 R 15.329 hcDmg 0.1770 faDmg 0.1882 steps 49446 pl -0.0001 vl 0.003 ev 0.329 ent 0.534 kl 0.0088 klBC 0.279 clip 0.068
+iter 52 band band_weakness seats 200 R 16.391 hcDmg 0.1407 faDmg 0.1667 steps 51238 pl -0.0004 vl 0.003 ev 0.322 ent 0.549 kl 0.0054 klBC 0.294 clip 0.063
+iter 53 games 800 err 0 R 7.462 median 6.224 steps 217470 dead 0.000 fa 1.000 hid 0.995 hc 0.995 tb 0.000 roll 295s 675s upd 379s
+iter 53 band band_bonus seats 200 R 22.291 hcDmg 0.3878 faDmg 0.3798 steps 58966 pl 0.0002 vl 0.007 ev 0.467 ent 0.721 kl 0.0062 klBC 0.446 clip 0.066
+iter 53 band band_ioleta seats 200 R 15.525 hcDmg 0.1850 faDmg 0.1806 steps 49675 pl 0.0054 vl 0.003 ev 0.238 ent 0.554 kl 0.0062 klBC 0.290 clip 0.058
+iter 53 band band_weakness seats 200 R 16.505 hcDmg 0.1467 faDmg 0.1708 steps 52812 pl 0.0003 vl 0.002 ev 0.173 ent 0.557 kl 0.0060 klBC 0.287 clip 0.059
+iter 54 games 800 err 0 R 7.390 median 6.437 steps 215679 dead 0.000 fa 1.000 hid 0.990 hc 0.975 tb 0.000 roll 305s 668s upd 363s | greedy eval 100: R 7.349 median 6.484 dead 0.000 fa 0.980 hid 0.980 hc 0.980 tb 0.000 per band band_bonus 22.549 band_ioleta 15.214 band_weakness 16.182
+iter 54 band band_bonus seats 200 R 21.774 hcDmg 0.3849 faDmg 0.3640 steps 58176 pl -0.0013 vl 0.008 ev 0.424 ent 0.718 kl 0.0066 klBC 0.433 clip 0.061
+iter 54 band band_ioleta seats 200 R 15.464 hcDmg 0.1695 faDmg 0.1746 steps 49529 pl 0.0021 vl 0.003 ev 0.276 ent 0.537 kl 0.0061 klBC 0.306 clip 0.057
+iter 54 band band_weakness seats 200 R 16.452 hcDmg 0.1471 faDmg 0.1821 steps 51208 pl -0.0241 vl 0.003 ev 0.225 ent 0.549 kl 0.0077 klBC 0.312 clip 0.059
+iter 55 games 800 err 0 R 7.460 median 6.403 steps 215342 dead 0.000 fa 1.000 hid 1.000 hc 0.985 tb 0.000 roll 296s 658s upd 362s
+iter 55 band band_bonus seats 200 R 22.309 hcDmg 0.3796 faDmg 0.3819 steps 58880 pl -0.0055 vl 0.007 ev 0.528 ent 0.732 kl 0.0070 klBC 0.439 clip 0.066
+iter 55 band band_ioleta seats 200 R 15.447 hcDmg 0.1766 faDmg 0.1749 steps 49470 pl -0.0035 vl 0.003 ev 0.255 ent 0.537 kl 0.0054 klBC 0.349 clip 0.058
+iter 55 band band_weakness seats 200 R 16.599 hcDmg 0.1624 faDmg 0.1800 steps 50956 pl -0.0006 vl 0.003 ev 0.261 ent 0.532 kl 0.0062 klBC 0.304 clip 0.062
+iter 56 games 800 err 0 R 7.437 median 6.145 steps 214965 dead 0.005 fa 0.995 hid 0.995 hc 0.980 tb 0.000 roll 308s 670s upd 362s
+iter 56 band band_bonus seats 200 R 22.282 hcDmg 0.4158 faDmg 0.3941 steps 58955 pl -0.0034 vl 0.007 ev 0.509 ent 0.706 kl 0.0070 klBC 0.461 clip 0.066
+iter 56 band band_ioleta seats 200 R 15.519 hcDmg 0.1637 faDmg 0.1731 steps 49653 pl -0.0056 vl 0.003 ev 0.302 ent 0.536 kl 0.0073 klBC 0.349 clip 0.065
+iter 56 band band_weakness seats 200 R 16.464 hcDmg 0.1599 faDmg 0.1802 steps 51346 pl -0.0090 vl 0.003 ev 0.244 ent 0.564 kl 0.0068 klBC 0.305 clip 0.064
+iter 57 games 800 err 0 R 7.445 median 6.305 steps 215589 dead 0.000 fa 1.000 hid 0.995 hc 0.990 tb 0.000 roll 299s 643s upd 344s
+iter 57 band band_bonus seats 200 R 22.442 hcDmg 0.4050 faDmg 0.3842 steps 58867 pl -0.0007 vl 0.006 ev 0.418 ent 0.705 kl 0.0062 klBC 0.451 clip 0.061
+iter 57 band band_ioleta seats 200 R 15.660 hcDmg 0.1487 faDmg 0.1588 steps 50258 pl -0.0053 vl 0.003 ev 0.273 ent 0.543 kl 0.0093 klBC 0.340 clip 0.065
+iter 57 band band_weakness seats 200 R 16.765 hcDmg 0.1541 faDmg 0.1851 steps 50966 pl -0.0015 vl 0.003 ev 0.212 ent 0.552 kl 0.0065 klBC 0.329 clip 0.062
+iter 58 games 800 err 0 R 7.437 median 6.388 steps 216175 dead 0.000 fa 1.000 hid 0.995 hc 0.990 tb 0.000 roll 299s 636s upd 337s
+iter 58 band band_bonus seats 200 R 21.918 hcDmg 0.4054 faDmg 0.3727 steps 58459 pl -0.0023 vl 0.006 ev 0.468 ent 0.704 kl 0.0070 klBC 0.485 clip 0.067
+iter 58 band band_ioleta seats 200 R 15.810 hcDmg 0.1579 faDmg 0.1737 steps 49804 pl 0.0027 vl 0.003 ev 0.226 ent 0.539 kl 0.0061 klBC 0.371 clip 0.062
+iter 58 band band_weakness seats 200 R 16.753 hcDmg 0.1588 faDmg 0.1789 steps 51710 pl -0.0048 vl 0.003 ev 0.237 ent 0.549 kl 0.0064 klBC 0.324 clip 0.059
