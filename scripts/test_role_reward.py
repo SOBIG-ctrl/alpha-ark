@@ -132,6 +132,26 @@ class Rounds(unittest.TestCase):
         mu = np.ones(15); mu[0] = 0; y = T.early([1, 1, 2], np.zeros(15), mu); np.testing.assert_allclose(y, [0, -1, 1])
 
 
+class Drop(unittest.TestCase):
+    def test_only_the_trained_seats_steps_stay(self):
+        import json, tempfile, numpy as np
+        with tempfile.TemporaryDirectory() as d:
+            w = lambda f, x: np.asarray(x).tofile(os.path.join(d, f)); r = lambda f, t: np.fromfile(os.path.join(d, f), t).tolist()
+            # seats q (2 steps), p (1), q (1), p (2); tokens and candidates per step as below; every row holds its own number
+            tn, kc = np.array([1, 2, 3, 1, 2, 1], np.uint8), np.array([2, 1, 2, 3, 1, 2], np.int32)
+            w('tn.u8', tn); w('kc.i32', kc); w('value.f32', np.arange(6, dtype=np.float32)); w('ti.i16', np.repeat(np.arange(10, dtype=np.int16), 2)); w('cp.i16', np.arange(11, dtype=np.int16))
+            games = [dict(band=b, start=s, n=n, kstart=k, k=m) for b, s, n, k, m in (('q', 0, 2, 0, 3), ('p', 2, 1, 3, 2), ('q', 3, 1, 5, 3), ('p', 4, 2, 8, 3))]
+            json.dump(dict(games=games, N=6, K=11, DYN=1), open(os.path.join(d, 'games.json'), 'w')); json.dump(dict(T=10, N=6, K=11), open(os.path.join(d, 'tok.json'), 'w'))
+            T.drop_seats(d, {'p': 'cast'})
+            self.assertEqual((r('value.f32', np.float32), r('tn.u8', np.uint8), r('kc.i32', np.int32)), ([2, 4, 5], [3, 2, 1], [2, 1, 2]))
+            self.assertEqual((r('ti.i16', np.int16), r('cp.i16', np.int16)), ([3, 3, 4, 4, 5, 5, 7, 7, 8, 8, 9, 9], [3, 4, 8, 9, 10]))
+            G, t = (json.loads(open(os.path.join(d, x)).read()) for x in ('games.json', 'tok.json'))
+            self.assertEqual([(g['start'], g['n'], g['kstart'], g['k']) for g in G['games']], [(0, 0, 0, 0), (0, 1, 0, 2), (0, 0, 0, 0), (1, 2, 2, 3)])
+            self.assertEqual((G['N'], G['K'], t['T'], t['N'], t['K']), (3, 5, 6, 3, 5))
+            w('new.f32', np.zeros(3, np.float32))
+            with self.assertRaises(SystemExit): T.drop_seats(d, {'p': 'cast'})
+
+
 class Continue(unittest.TestCase):
     def setUp(self):
         import tempfile, torch

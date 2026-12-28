@@ -11,6 +11,8 @@ FROM        another run dir: a fresh run starts from its nets and optimizers (<F
             mapped onto the present scores again; keep it set when the run is resumed. band=run dir,… takes each strategy from its own run; the
             iterations then count on from the latest of them
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
+DROP_FIXED  1 (default): the steps of the strategies not trained leave the rollout's files before they are loaded, which saves their memory
+            and changes nothing else; 0: load them
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
 the iteration. ITERS is the total, not the number to add.
 The init's value head predicts the solo reward (about 4 in PPO units; a role score is about 1.6). GAE's λ carries a match's end back only
@@ -73,6 +75,36 @@ def continue_from(src, run, bands):
     return last + 1
 
 
+STEP = ('tn.u8', 'kc.i32', 'a.i16', 'logp.f32', 'value.f32', 'phi.f32', 'round.i16', 'tmu.i16', 'tmf.f16')   # a rollout's files by what a row is
+TOKEN, CAND = ('ti.i16', 'tf.f16', 'tp.f16'), ('cd.f16', 'cp.i16', 'lg.f32', 'cA.u16', 'cB.u16', 'cI.u16', 'cY.u8', 'ct.u8')
+
+
+def drop_seats(d, bands):
+    """rewrite a rollout in place with only the bands' steps; the other seats keep their records, with no step"""
+    gp, tp = os.path.join(d, 'games.json'), os.path.join(d, 'tok.json')
+    G, tok = json.load(open(gp, encoding='utf-8')), json.load(open(tp)); keep = sorted((g for g in G['games'] if g['n'] and g.get('band') in bands), key=lambda g: g['start'])
+    known = {*STEP, *TOKEN, *CAND}; have = [f for f in os.listdir(d) if f.rsplit('.', 1)[-1] in ('f16', 'i16', 'u16', 'u8', 'i32', 'f32')]
+    if set(have) - known: sys.exit(f'train_roles: unknown rollout files {sorted(set(have) - known)}; set DROP_FIXED=0')
+    off = lambda f, dt: np.concatenate([[0], np.cumsum(np.fromfile(os.path.join(d, f), dt).astype(np.int64))])
+    toff, koff = off('tn.u8', np.uint8), off('kc.i32', np.int32); step = [(g['start'], g['start'] + g['n']) for g in keep]
+    if (len(toff) - 1, toff[-1], koff[-1]) != (G['N'], tok['T'], G['K']): sys.exit(f'train_roles: the rollout {d} is not as expected; set DROP_FIXED=0')
+    for names, spans, rows in ((STEP, step, G['N']), (TOKEN, [(toff[a], toff[b]) for a, b in step], tok['T']), (CAND, [(koff[a], koff[b]) for a, b in step], G['K'])):
+        for f in set(names) & set(have):
+            p = os.path.join(d, f); size, rest = divmod(os.path.getsize(p), rows)
+            if rest: sys.exit(f'train_roles: {p} does not hold {rows} rows; set DROP_FIXED=0')
+            with open(p, 'rb') as i, open(p + '.part', 'wb') as o:
+                for a, b in spans:
+                    i.seek(int(a) * size); left = int(b - a) * size
+                    while left: x = i.read(min(left, 1 << 24)); o.write(x); left -= len(x)
+            os.replace(p + '.part', p)
+    k = {id(g): (koff[a], koff[b]) for g, (a, b) in zip(keep, step)}; n = kn = 0
+    for g in G['games']:
+        if id(g) not in k: g.update(start=0, n=0, kstart=0, k=0)
+    for g in keep: a, b = k[id(g)]; g.update(start=n, kstart=int(kn), k=int(b - a)); n += g['n']; kn += int(b - a)
+    G.update(N=n, K=kn); tok.update(N=n, K=kn, T=int(sum(toff[b] - toff[a] for a, b in step)))
+    json.dump(G, open(gp, 'w', encoding='utf-8'), ensure_ascii=False); json.dump(tok, open(tp, 'w'))
+
+
 def scale_head(last, a, c):
     """the value head's last layer: v → a · v + c"""
     import torch
@@ -87,6 +119,7 @@ def patch_source(src, bands, fixed):
             ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
             # an INIT that is itself a co-op net has the teammate tensors
             ("net = load_init().to(dev); ref = load_init().to(dev)", "net = load_init(team=True).to(dev); ref = load_init(team=True).to(dev)"),
+            ("prog(phase='load', t_phase=t1)\n        R = Roll(rdir, GPU_ROLL)\n        if R.N == 0", "prog(phase='load', t_phase=t1); DROP(rdir)\n        R = Roll(rdir, GPU_ROLL)\n        if R.N == 0"),
             # each strategy's own start and KL reference
             ("    bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n", "    global init\n    init = INITS[b]; bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n"),
             ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); CALIBRATE(it, R, B); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
@@ -167,7 +200,8 @@ def main():
     src = patch_source(open(PPO, encoding='utf-8').read(), list(roles), fixed)
     sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', next(iter(inits.values())), run, *rest]
     print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf.get("from", conf["init"])}; R = role score', flush=True)
-    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps, 'INITS': inits})
+    exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps, 'INITS': inits,
+                                               'DROP': (lambda d: drop_seats(d, roles)) if os.environ.get('DROP_FIXED', '1') == '1' else (lambda d: None)})
 
 
 if __name__ == '__main__': main()
