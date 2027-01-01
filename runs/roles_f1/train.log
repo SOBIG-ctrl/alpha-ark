@@ -23,3 +23,12 @@ iter 43 games 960 err 0 R 7.474 median 6.197 steps 186722 dead 0.000 fa 1.000 hi
 iter 43 band band_amedic seats 240 R 36.106 hcDmg 0.1733 faDmg 0.1868 steps 63084 pl -0.0050 vl 0.011 ev 0.062 ent 0.590 kl 0.0080 klBC 0.040 clip 0.080
 iter 43 band band_amiya seats 240 R 36.946 hcDmg 0.1919 faDmg 0.2057 steps 62405 pl -0.0024 vl 0.011 ev 0.110 ent 0.570 kl 0.0083 klBC 0.037 clip 0.074
 iter 43 band band_weakness seats 240 R 37.395 hcDmg 0.1787 faDmg 0.1992 steps 61233 pl 0.0019 vl 0.012 ev 0.112 ent 0.589 kl 0.0073 klBC 0.045 clip 0.076
+train_roles: {'band_amedic': 'guard', 'band_amiya': 'guard', 'band_weakness': 'guard'}, fixed ['band_bonus'], init {'band_amedic': 'runs/guard_src', 'band_amiya': 'runs/roles_b3', 'band_weakness': 'runs/roles_c1'}; R = role score
+ppo_attn --coop-nets: start 44 mode mode_multi_abyss iters 46 games 240 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_amedic band_amiya band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 44 games 960 err 0 R 7.484 median 6.266 steps 186305 dead 0.000 fa 1.000 hid 1.000 hc 0.996 tb 0.000 roll 1052s 1479s upd 426s
+iter 44 band band_amedic seats 240 R 36.764 hcDmg 0.1780 faDmg 0.1884 steps 62282 pl -0.0059 vl 0.010 ev 0.050 ent 0.593 kl 0.0078 klBC 0.051 clip 0.079
+iter 44 band band_amiya seats 240 R 37.850 hcDmg 0.1986 faDmg 0.2080 steps 62604 pl -0.0007 vl 0.010 ev 0.014 ent 0.568 kl 0.0080 klBC 0.044 clip 0.073
+iter 44 band band_weakness seats 240 R 37.698 hcDmg 0.1864 faDmg 0.2056 steps 61419 pl -0.0080 vl 0.010 ev -0.020 ent 0.582 kl 0.0056 klBC 0.059 clip 0.072
+stop file: ending after iteration 44
