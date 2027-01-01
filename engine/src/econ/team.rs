@@ -24,7 +24,7 @@ pub const TM_UNITS: usize = 24;
 pub const TM_UI: usize = 5;
 pub const TM_F: usize = 64;
 /// the band one-hot's order (slots 0..TM_BAND_SLOTS; the ported bands first, the rest reserved; append only: the nets' weights are per slot)
-pub const TM_BANDS: [&str; 6] = ["band_bonus", "band_amiya", "band_takecare", "band_fund", "band_weakness", "band_ioleta"];
+pub const TM_BANDS: [&str; 7] = ["band_bonus", "band_amiya", "band_takecare", "band_fund", "band_weakness", "band_ioleta", "band_amedic"];
 pub const TM_BAND_SLOTS: usize = 8;
 const F_LP: usize = 52;
 const F_BAND: usize = 56;

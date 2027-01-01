@@ -56,6 +56,30 @@ class Parts(unittest.TestCase):
     def test_no_record(self): self.assertEqual(set(R.parts({'real': None}).values()), {0.0})
 
 
+class Guard(unittest.TestCase):   # the player's seat (band_bonus) loses 2 LP in round 3 and 7 in round 8
+    def games(self, ward_lp, dead=False, **k):
+        a = dict(seat(seat=1, **k), seed=7, band='band_amedic'); b = dict(seat(lp=ward_lp, dead=dead), seed=7, band='band_bonus')
+        return R.attach_ward([a, b], 'band_bonus')
+
+    def test_the_protected_seats_lp(self):
+        lp = [[r, 18 if r <= 3 else 16 if r <= 8 else 9] for r in range(1, 15)]; a, b = self.games(lp)
+        self.assertAlmostEqual(R.parts(a)['safe'], 0.5); self.assertNotIn('ward', b); self.assertEqual(R.ward_lost(a), {3: 2 / 18, 8: 7 / 18})
+
+    def test_the_protected_seat_out(self):
+        a, _ = self.games([[r, 18 if r <= 3 else 6] for r in range(1, 6)], dead=True); self.assertAlmostEqual(R.parts(a)['safe'], 0)
+
+    def test_ready(self):   # round 2 helped and killed half; round 4 clean, not picked; round 5 leaked itself; round 6 only its own leak
+        u = [un(2, helper=True, leakers=(0,), killed=5), un(4, leakers=(0,)), un(5, leaker=True, leakers=(0, 1)), un(6, leaker=True, leakers=(1,))]
+        a, _ = self.games(None, unite=u); self.assertAlmostEqual(R.parts(a)['ready'], 1.5 / 3)
+
+    def test_the_rounds_add_up(self):
+        lp = [[r, 18 if r <= 3 else 16 if r <= 8 else 9] for r in range(1, 15)]; w = R.WEIGHTS['guard']
+        for u in ([], [un(2, helper=True, leakers=(0,), killed=5), un(5, leaker=True, leakers=(0, 1))]):
+            a, _ = self.games(lp, unite=u); p = R.parts(a); x = R.rounds('guard', a)
+            self.assertAlmostEqual(sum(x), sum(w[k] * p[k] for k in ('safe', 'clean', 'ready')))
+            self.assertAlmostEqual(x[8], w['safe'] * (1 / 13 - 7 / 18) + w['clean'] / 13 + (0 if u else w['ready'] / 13))
+
+
 class Score(unittest.TestCase):
     def test_weights(self):
         one = dict.fromkeys(R.KEYS, 1.0)
@@ -75,7 +99,7 @@ class Patch(unittest.TestCase):
     def test_real_source(self):
         with open(T.PPO, encoding='utf-8') as f: src = f.read()
         s = T.patch_source(src, ['band_amiya'], {'band_bonus': '/x/net'})
-        self.assertIn("COOP_BANDS = ['band_amiya']", s); self.assertIn('band_bonus=/x/net', s); self.assertIn('return r + EARLY(R)[idx]', s); compile(s, T.PPO, 'exec')
+        self.assertIn("COOP_BANDS = ['band_amiya']", s); self.assertIn('band_bonus=/x/net', s); self.assertIn('return r + EARLY(R)[idx]', s); self.assertIn('eg = WARDED(', s); compile(s, T.PPO, 'exec')
 
     def test_changed_source_is_refused(self):
         with self.assertRaises(SystemExit): T.patch_source('COOP_BANDS = []', ['band_amiya'], {})
@@ -109,7 +133,7 @@ class Rounds(unittest.TestCase):
                   seat([], dead, team=0, hcl=False, hc=0, dead=True), seat([], high)):
             p = R.parts(g)
             for role, w in R.WEIGHTS.items():
-                self.assertAlmostEqual(sum(R.rounds(role, g)), sum(w.get(k, 0) * p[k] for k in ('clean', 'help', 'lay')))
+                self.assertAlmostEqual(sum(R.rounds(role, g)), sum(w.get(k, 0) * p[k] for k in ('clean', 'help', 'ready', 'lay')))
         self.assertEqual(sum(R.rounds('mix', {'real': None})), 0)
 
     def test_the_final_assault_kill_is_paid_in_round_14(self):

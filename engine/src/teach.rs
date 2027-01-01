@@ -319,8 +319,8 @@ fn template_spawns(d: &Data, tpl: &Value, round: i64, pick: Option<&crate::waves
                 count = crate::waves::replaced_count(d, &key0, n, &nk);
                 step = crate::jsmath::max(window / count as f64, 0.05 * window);
                 key = nk;
-            }
-        }
+            } else if crate::remake::on() { actions.push(Action { index: i, count: 0, valid: false, server: false }); continue; }
+        } else if p.is_some() && crate::remake::on() { actions.push(Action { index: i, count: 0, valid: false, server: false }); continue; }
         if crate::waves::enemy(d, &key).is_none() { continue; }
         let slot = match s.get("slot") { Some(x) if jsv::truthy(Some(x)) => x.clone(), _ => json!(class_of(d, &key)) };
         let mut mods = round_mods(&scale, is_boss);
@@ -628,6 +628,9 @@ pub fn battle_input(g: &Game, seat: &SeatTables, board: &Board, bonds: &[Option<
     // regulationBench(ps): the hand chess the switch garrisons may summon, when a board piece carries one
     let switch = |gid: &String| g.d.garrison(gid).map(|x| x.effect_key == "act3autochess_gar_effect_switchcharinhand[trigger]" || x.effect_key == "act3autochess_gar_effect_switchhand_triggergar").unwrap_or(false);
     let needs = board.order().into_iter().any(|k| { let p = board.get(k).unwrap(); p.kind == Kind::Chess && g.d.ch(p.id).garrisons.iter().any(|x| switch(x)) });
+    // … and, in the remake from 2026-12-25 (upstream #1119, §37.555), the 6-member tiers that call the bench in (卡西米尔, 阿戈尔's second effect)
+    let needs = needs || crate::remake::on() && bonds.iter().enumerate().any(|(i, b)| b.as_ref().map(|s| s.active && s.tier >= 2).unwrap_or(false)
+        && matches!(g.d.bond(i as BId).raw.get("effectId").and_then(|x| x.as_str()), Some("bondeffect_kazimierz_2") | Some("bondeffect_egir_2")));
     if needs {
         let mut bench = vec![];
         for (i, p) in g.hand.iter().enumerate() {
@@ -638,7 +641,7 @@ pub fn battle_input(g: &Game, seat: &SeatTables, board: &Board, bonds: &[Option<
             u.insert("uid".into(), json!(p.uid)); u.insert("kind".into(), json!("chess")); u.insert("chessId".into(), json!(cid)); u.insert("idx".into(), json!(i));
             u.insert("dir".into(), json!(p.dir.unwrap_or(crate::game::Dir::Right).as_str()));
             u.insert("items".into(), Value::Array(p.items.iter().map(|it| json!(g.d.it(it.id).id)).collect()));
-            u.insert("bonds".into(), rec.raw.get("bonds").filter(|x| x.is_array()).cloned().unwrap_or(json!([])));
+            u.insert("bonds".into(), if crate::remake::on() { crate::bonds::piece_bonds(g.d, p).into_iter().map(|b| json!(g.d.bond(b).id)).collect() } else { rec.raw.get("bonds").filter(|x| x.is_array()).cloned().unwrap_or(json!([])) });
             let prog: Vec<Value> = p.items.iter().filter_map(|it| item_progress(g, it)).collect();
             if !prog.is_empty() { u.insert("itemProgress".into(), Value::Array(prog)); }
             // a 自选 slot's pick (`diy`) / a stand-in / the loadout, as on the board (a slot without a pick never becomes a
@@ -667,7 +670,7 @@ pub fn content_info(g: &Game, kind: &str) -> Value {
         "handUnits": g.hand.iter().filter(|x| x.is_some()).count(), "handChess": g.hand.iter().filter(|x| x.as_ref().map(|p| p.kind == Kind::Chess).unwrap_or(false)).count(),
         "handPieces": hand_pieces,
         "roundStats": { "refreshes": rc.refreshes, "buys": rc.buys, "sells": rc.sells, "spent": (rc.spent as i64) as i32, "gainedChess": rc.gained_chess, "arts": rc.arts },
-        "matchBands": g.band_id.iter().map(|b| json!(b)).collect::<Vec<_>>(), "teammates": [] })
+        "matchBands": g.band_id.iter().map(|b| json!(b)).chain((g.team_medic && g.band_id.as_deref() != Some("band_amedic")).then(|| json!("band_amedic"))).collect::<Vec<_>>(), "teammates": [] })
 }
 
 /// a board plan: (uid, key, dir) per board piece (teacher2 planOut order)

@@ -372,6 +372,7 @@ fn band_draft(c: &mut Coop, dup: Option<&[String]>) -> Vec<Value> {
         log.push(json!([i, pick]));
         k += 1;
     }
+    if c.seats.iter().any(|g| g.band_id.as_deref() == Some("band_amedic")) { c.set_all(|g| g.team_medic = true); }
     log
 }
 
@@ -542,13 +543,31 @@ fn run_normal_seat_s(g: &mut Game, sim: &SimCtx, i: usize, root: Option<u32>) ->
     let mut spec = crate::teach::live_normal_opts(g, &sim.seat, &wave);
     let seed = derive_seed(root.unwrap_or(g.seed), &format!("n:{}:{}", g.round, i));
     spec["seed"] = json!(seed);
-    let mut b = crate::sim::Battle::new(sim.data.clone(), &spec, seed, "n:ai_0");
+    let (res, t) = run_field(sim, &spec, seed, "n:ai_0");
+    dump_battle(g.seed, &format!("n:{}", i), seed, &spec, &res, t, None);
+    let pp = res.as_ref().and_then(|r| r.get("perPlayer")).and_then(|x| x.get("ai_0")).cloned().filter(|x| !x.is_null()).unwrap_or_else(crate::teach::empty_per_player);
+    crate::teach::reconcile_command_chests(g, &pp);
+    pp
+}
+
+/// one field without a leader to its end, in this engine's sim or the remake's own (crate::remake): (the field's result, ticks)
+fn run_field(sim: &SimCtx, spec: &Value, seed: u32, field_id: &str) -> (Option<Value>, usize) {
+    if crate::remake::on() { let (r, t) = crate::remake::field(spec, seed, field_id); return (Some(r), t); }
+    let mut b = crate::sim::Battle::new(sim.data.clone(), spec, seed, field_id);
     let (cap, mut t) = (cap_ticks(b.dt), 0usize);
     while !b.finished && t < cap { b.step(); t += 1; }
     if !b.finished { b.force_end("timeout"); }
-    let pp = b.result.as_ref().and_then(|r| r.get("perPlayer")).and_then(|x| x.get("ai_0")).cloned().filter(|x| !x.is_null()).unwrap_or_else(crate::teach::empty_per_player);
-    crate::teach::reconcile_command_chests(g, &pp);
-    pp
+    (b.result.take(), t)
+}
+
+/// SH_DUMP_BATTLES=<file> (debugging; teach.rs has the solo ones): append a finished co-op battle — its spec and what came of it —
+/// so the same battle can be played on a checkout of the remake
+fn dump_battle(game: u32, field: &str, seed: u32, spec: &Value, res: &Option<Value>, ticks: usize, kill: Option<usize>) {
+    let Some(p) = std::env::var("SH_DUMP_BATTLES").ok().filter(|s| !s.is_empty()) else { return };
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&p) {
+        let _ = f.write_all(format!("{}\n", json!({ "r": spec["round"], "game": game, "seed": seed, "fieldId": field, "spec": spec, "ticks": ticks, "killTick": kill, "res": res })).as_bytes());
+    }
 }
 
 /// startUnite → the 联防 field (uniteBattleOpts, _uniteOpts) run to its end; the field's result
@@ -593,11 +612,9 @@ fn run_unite_s(c: &mut Coop, sim: &SimCtx, plan: &UnitePlan, results: &[Option<V
         "timeLimit": jn(limit.time_limit), "players": players, "spawns": crate::teach::sanitize_spawns(d, spawns, None), "routes": routes, "sharedBoss": null,
         "flags": dp_flags(d, &[("layerGainsEnabled", json!(false))]), "fieldId": "u", "enemyOverrides": limit.overrides, "waveId": template_id,
     });
-    let mut b = crate::sim::Battle::new(sim.data.clone(), &spec, seed, "u");
-    let (cap, mut t) = (cap_ticks(b.dt), 0usize);
-    while !b.finished && t < cap { b.step(); t += 1; }
-    if !b.finished { b.force_end("timeout"); }
-    b.result.clone().unwrap_or(Value::Null)
+    let (res, t) = run_field(sim, &spec, seed, "u");
+    dump_battle(c.seats[0].seed, "u", seed, &spec, &res, t, None);
+    res.unwrap_or(Value::Null)
 }
 
 /// uniteSurvivors(plan, result): per leaker, its leaks still standing (not the field's own runtime spawns), the unspawned,
@@ -659,9 +676,12 @@ fn run_boss_round(c: &mut Coop, sim: &SimCtx, pairs: &[Vec<usize>], hidden: bool
     let max_hp = br.get("poolHpN").and_then(|m| m.get(&bid)).and_then(|a| a.get(n_alive - 1)).and_then(|x| x.as_f64())
         .unwrap_or_else(|| panic!("联合模拟: bossRules.poolHpN[{}] missing — run with SH_BOSSRULES=data/bossrules_{}.json", bid, d.mode_id));
     // SH_REAL_FIXES=poolextra: the real start pool, one single pool's 1 % above n × single (2026-12-18)
-    let max_hp = br["poolHp"].get(&bid).and_then(|x| x.as_f64()).and_then(|s| crate::realfix::pool_extra(s, n_alive)).unwrap_or(max_hp);
+    let max_hp = br["poolHp"].get(&bid).and_then(|x| x.as_f64()).filter(|_| !crate::remake::on()).and_then(|s| crate::realfix::pool_extra(s, n_alive)).unwrap_or(max_hp);
     let max_hp = crate::jsmath::max(1.0, max_hp);
     let mut fields: Vec<(crate::sim::Battle, Vec<usize>)> = vec![];
+    let dumping = std::env::var("SH_DUMP_BATTLES").map(|p| !p.is_empty()).unwrap_or(false);
+    let mut specs: Vec<(String, u32, Value)> = vec![];
+    let mut order: Vec<Vec<usize>> = vec![];
     let team = Rc::new(std::cell::Cell::new(*team_lp));
     let loss = { let team = team.clone(); Rc::new(move |n: f64| { if team.get().is_nan() || !n.is_finite() || !(n > 0.0) { return; } team.set(crate::jsmath::max(0.0, team.get() - n)); }) };
     for (fi, g) in pairs.iter().enumerate() {
@@ -691,10 +711,12 @@ fn run_boss_round(c: &mut Coop, sim: &SimCtx, pairs: &[Vec<usize>], hidden: bool
             "flags": dp_flags(d, &[("layerGainsEnabled", json!(d.boss_layer_gains_enabled())), ("enemyScale", crate::teach::boss_flag_scale(d, &br, round))]),
             "enemyOverrides": wave.overrides, "waveId": wave.template_id, "bossId": bid, "boss": { "poolHp": jn(max_hp), "poolMax": jn(max_hp) },
         });
+        if crate::remake::on() { specs.push((fid, seed, spec)); order.push(g.clone()); continue; }
         let mut b = crate::sim::Battle::with_pool(sim.data.clone(), &spec, seed, &fid, Some(crate::sim::boss::BossPool::shared(max_hp)));
         { let l = loss.clone(); b.on("enemyLeak", Rc::new(move |bt: &mut crate::sim::Battle, cx: &mut crate::sim::hooks::Ctx| { if let Some(e) = cx.enemy { let r = bt.units[e].lpr; l(if r.is_finite() && r >= 0.0 { r } else { 1.0 }); } }), -1000.0, crate::sim::hooks::Owner::Tag("match".into()), false); }
         { let l = loss.clone(); b.on("lpLoss", Rc::new(move |_bt: &mut crate::sim::Battle, cx: &mut crate::sim::hooks::Ctx| l(cx.amount)), -1000.0, crate::sim::hooks::Owner::Tag("match".into()), false); }
         fields.push((b, g.clone()));
+        if dumping { specs.push((fid, seed, spec)); }
     }
     // the shared pool: each field holds a copy that is set to the pool before it steps and read back after
     let set_hp = |b: &mut crate::sim::Battle, v: f64| { if let Some(crate::sim::boss::BossPool::Shared { hp, .. }) = b.shared_boss.as_mut() { *hp = v; } };
@@ -702,11 +724,11 @@ fn run_boss_round(c: &mut Coop, sim: &SimCtx, pairs: &[Vec<usize>], hidden: bool
     let mut pool = max_hp;
     let start_real = br["overtimeAfterReal"].as_f64().unwrap();
     let (scale, drain) = (br["timeScale"].as_f64().unwrap(), br["overtimeDrainReal"].as_f64().unwrap());
-    let dt = fields.first().map(|(b, _)| b.dt).unwrap_or(crate::sim::TICK);
+    let mut dt = fields.first().map(|(b, _)| b.dt).unwrap_or(crate::sim::TICK);
     debug_assert!(fields.iter().all(|(b, _)| b.dt == dt));
     let (cap, mut ticks, mut applied) = (cap_ticks(dt), 0usize, 0.0f64);
     let mut kill_tick: Option<usize> = None;
-    while ticks < cap {
+    while ticks < cap && !fields.is_empty() {
         ticks += 1;
         for (b, _) in fields.iter_mut() { if !b.finished { set_hp(b, pool); b.step(); pool = get_hp(b); } }
         if pool <= 0.0 && kill_tick.is_none() { kill_tick = Some(ticks); }
@@ -717,12 +739,20 @@ fn run_boss_round(c: &mut Coop, sim: &SimCtx, pairs: &[Vec<usize>], hidden: bool
         if fields.iter().all(|(b, _)| b.finished) { break; }
     }
     for (b, _) in fields.iter_mut() { if !b.finished { set_hp(b, pool); b.force_end("timeout"); } }
+    let mut ended: Vec<(Option<Value>, Vec<usize>)> = fields.into_iter().map(|(mut b, g)| (b.result.take(), g)).collect();
+    if crate::remake::on() {
+        let o = crate::remake::boss(&specs, max_hp, team.get(), (start_real, scale, drain));
+        (pool, ticks, dt, kill_tick) = (o.pool, o.ticks, o.dt, o.kill);
+        team.set(o.lp);
+        ended = o.res.into_iter().map(Some).zip(order).collect();
+    }
+    if dumping { for ((res, _), (fid, seed, spec)) in ended.iter().zip(&specs) { dump_battle(c.seats[0].seed, fid, *seed, spec, res, ticks, kill_tick); } }
     *team_lp = team.get();
     let victory = pool <= 0.0;
     let mut dmg = [0.0f64; SEATS];
-    for (b, g) in fields.iter() {
+    for (res, g) in ended.iter() {
         for &i in g {
-            let pp = b.result.as_ref().and_then(|r| r.get("perPlayer")).and_then(|x| x.get(pid(i))).cloned().unwrap_or(Value::Null);
+            let pp = res.as_ref().and_then(|r| r.get("perPlayer")).and_then(|x| x.get(pid(i))).cloned().unwrap_or(Value::Null);
             let bd = pp.get("bossDamage").and_then(|x| x.as_f64()).unwrap_or(0.0);
             dmg[i] = if bd.is_finite() { crate::jsmath::max(0.0, bd) / max_hp } else { 0.0 };
             c.take(i);

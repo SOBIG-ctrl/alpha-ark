@@ -126,7 +126,11 @@ impl<'d> Game<'d> {
                 }
                 "miraShip" => {
                     if hook == Hook::Layers { if ev.bond_id == Some(b) { self.mira_settle(b); } }
-                    else if matches!(hook, Hook::ActiveBonds | Hook::RoundStart | Hook::PrepStart | Hook::PrepEnd | Hook::Buy | Hook::Gain | Hook::Sold | Hook::Merge) { self.mira_settle(b); }
+                    else if matches!(hook, Hook::ActiveBonds | Hook::RoundStart | Hook::PrepStart | Hook::PrepEnd | Hook::Buy | Hook::Gain | Hook::Sold | Hook::Merge) {
+                        self.mira_settle(b);
+                        // the remake from 2026-12-25 (upstream #1121): a round start that restocks the shop may make the next refresh free too
+                        if hook == Hook::RoundStart && crate::remake::on() && self.restocked && self.bond_active(b) { self.mira_next_free(b); }
+                    }
                     else if hook == Hook::Refresh { self.mira_refresh(b, ev); }
                 }
                 "skillfulShip" => if hook == Hook::Refresh { self.skillful_refresh(b, ev); },
@@ -770,6 +774,10 @@ impl<'d> Game<'d> {
                 } }
             }
         }
+        self.mira_next_free(b);
+    }
+    /// 奇迹: a new shop row may make the next refresh free, unless a free one is already pending
+    fn mira_next_free(&mut self, b: BId) {
         if self.grant_free_refresh(0.0) > 0 { return; }
         let p = self.bond_buff(b, "bond_refresh_shop_next_free").unwrap_or_default();
         let chance = 0f64.max(1f64.min(bnum_n(p.get("baseprob"), 0.0) + bnum_n(p.get("prob"), 0.0) * self.layers_of(b)));

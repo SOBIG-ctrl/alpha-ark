@@ -11,6 +11,7 @@ FROM        another run dir: a fresh run starts from its nets and optimizers (<F
             mapped onto the present scores again; keep it set when the run is resumed. band=run dir,… takes each strategy from its own run; the
             iterations then count on from the latest of them
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
+WARD        the strategy the guard role protects (default band_bonus, the player's)
 DROP_FIXED  1 (default): the steps of the strategies not trained leave the rollout's files before they are loaded, which saves their memory
             and changes nothing else; 0: load them
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
@@ -124,6 +125,7 @@ def patch_source(src, bands, fixed):
             ("    bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n", "    global init\n    init = INITS[b]; bd = os.path.join(runp, b); os.makedirs(bd, exist_ok=True)\n"),
             ("coop_stats(it, 'roll', R.meta['games'])", "coop_stats(it, 'roll', R.meta['games']); CALIBRATE(it, R, B); ROLE_LOG(it, 'roll', R.meta['games'], ROLL_BASE)"),
             ("pt['cR'][ok] * REW\n    return r\n", "pt['cR'][ok] * REW\n    return r + EARLY(R)[idx]\n"),
+            ("eg = json.load(open(os.path.join(tmpd('eval'), 'games.json'), encoding='utf-8'))['games']", "eg = WARDED(json.load(open(os.path.join(tmpd('eval'), 'games.json'), encoding='utf-8'))['games'])"),
             ("coop_stats(it, 'eval', eg)", "coop_stats(it, 'eval', eg); ROLE_LOG(it, 'eval', eg, ROLL_BASE)")):
         if src.count(old) != 1: sys.exit(f'train_roles: ppo_attn.py has changed ({src.count(old)} × {old!r}); nothing was run')
         src = src.replace(old, new)
@@ -140,11 +142,13 @@ def main():
     if set(roles) & set(fixed): sys.exit(f'train_roles: both trained and fixed: {set(roles) & set(fixed)}')
     for p in [*inits.values(), *fixed.values()]:
         if not os.path.exists(p): sys.exit(f'train_roles: {p} is missing')
-    early_on = os.environ.get('EARLY', '1') == '1'
+    early_on = os.environ.get('EARLY', '1') == '1'; ward = os.environ.get('WARD', 'band_bonus') if 'guard' in roles.values() else None
+    if ward and roles.get(ward) == 'guard': sys.exit(f'train_roles: {ward} is the protected strategy; it cannot have the guard role')
     for k, v in DEFAULTS.items(): os.environ.setdefault(k, str(v))
     src_run = os.environ.get('FROM'); first = 0
     os.makedirs(run, exist_ok=True)
     conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(os.path.join(ROOT, init), ROOT) if one else init, weights=role_reward.WEIGHTS, early=early_on)
+    if ward: conf['ward'] = ward
     if src_run: src_run = per_band(src_run, roles); conf['from'] = src_run if isinstance(src_run, dict) else os.path.relpath(os.path.abspath(src_run), ROOT)
     cp = os.path.join(run, 'roles.json')
     if os.path.exists(cp):
@@ -193,6 +197,15 @@ def main():
             a, c = fit_value(R.value[ix], ret); R.value[ix] = a * R.value[ix] + c; scale_head(B[b]['net'].vhead[2], a, c); out[b] = [a, c]
         json.dump(out, open(os.path.join(run, 'calib.json'), 'w')); print('value calibrated:', {b: f'×{a:.3f} {c:+.3f}' for b, (a, c) in out.items()}, flush=True)
 
+    warded = lambda games: role_reward.attach_ward(games, ward) if ward else games
+
+    def prepare(d):
+        """a rollout before it is loaded: the protected seat's LP into the others' records, the steps not trained dropped"""
+        if ward:
+            p = os.path.join(d, 'games.json'); G = json.load(open(p, encoding='utf-8')); warded(G['games'])
+            json.dump(G, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+        if os.environ.get('DROP_FIXED', '1') == '1': drop_seats(d, roles)
+
     sys.path[:0] = [ATTN, os.path.join(ROOT, 'training', 'econ', 'full', 'rl')]
     import full_net
     if not full_net.REAL_RW: sys.exit('train_roles: source scripts/cloud_coop_env.sh first')
@@ -201,7 +214,7 @@ def main():
     sys.argv = [PPO, '--mode', 'multi_abyss', '--coop-nets', next(iter(inits.values())), run, *rest]
     print(f'train_roles: {roles}, fixed {list(fixed)}, init {conf.get("from", conf["init"])}; R = role score', flush=True)
     exec(compile(src, PPO, 'exec'), {'__name__': '__main__', '__file__': PPO, 'ROLE_LOG': role_log, 'CALIBRATE': calibrate, 'EARLY': early_steps, 'INITS': inits,
-                                               'DROP': (lambda d: drop_seats(d, roles)) if os.environ.get('DROP_FIXED', '1') == '1' else (lambda d: None)})
+                                               'DROP': prepare, 'WARDED': warded})
 
 
 if __name__ == '__main__': main()

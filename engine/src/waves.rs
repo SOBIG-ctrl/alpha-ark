@@ -136,6 +136,8 @@ pub fn pick_round_entry(d: &Data, rng: &mut Rng, ty: &str, round: i64) -> Option
     let cands: Vec<&Value> = entry_list(d).into_iter().filter(|e| {
         let key = e["key"].as_str().unwrap();
         e.get("type").and_then(|t| t.as_str()) == Some(ty) && jsv::truthy(e.get("firstHalf")) == half && key != ACLOON && enemy(d, key).is_some() && !d.inactive_enemies.iter().any(|k| k == key)
+            // the remake from 2026-12 (upstream #1070): an entry of weight 0 is never drawn
+            && (!crate::remake::on() || match e.get("weight") { None | Some(Value::Null) => true, Some(w) => jsv::to_number(Some(w)) > 0.0 })
     }).collect();
     if cands.is_empty() && ty != "SPECIAL" { return pick_round_entry(d, rng, "SPECIAL", round); }
     if cands.is_empty() { return None; }
@@ -250,8 +252,8 @@ fn template_spawns(d: &Data, tpl: &Value, pick: Option<&Pick>) -> Vec<Spawn> {
                 count = replaced_count(d, &key0, n, &nk);
                 step = (window / count as f64).max(0.05 * window);
                 key = nk;
-            }
-        }
+            } else if crate::remake::on() { continue; }
+        } else if p.is_some() && crate::remake::on() { continue; } // … and a placeholder nothing was drawn for sends no enemy (#1071)
         if enemy(d, &key).is_none() { continue; }
         let slot = match s.get("slot").and_then(|x| x.as_str()) { Some(x) if !x.is_empty() => x.to_string(), _ => class_of(d, &key) };
         out.push(Spawn { time, enemy_key: key, route_index, count, interval: if count > 1 { step } else { 0.0 }, action_index: i, count_in_total: !(jsv::truthy(s.get("unharmful")) || is_part), tag, slot });

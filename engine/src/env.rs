@@ -61,8 +61,9 @@ pub struct Cfg { pub greedy: bool, pub phi: f64, pub no_hunt: bool, pub hard_ban
 /// the strategies (bands) whose effects are ported (command, opening strategy, the band's own rules): 复奏, 阿米娅 (battle
 /// side: sim/content/misc.rs act1autochess_band2_buff), 华法琳 (effects.rs prep_finish_char_bond_add_layer + the shop-level
 /// command upgrades of sync_command), 小贾斯汀 (crate::command use_command; a policy candidate with ECON_CMD_CAND=1), 陈 and
-/// 伊奥莱塔·罗素 (battle side only: misc.rs act1autochess_band19_buff + attr_common_global_buff, act2autochess_band3_buff)
-pub const PORTED_BANDS: [&str; 6] = ["band_bonus", "band_amiya", "band_takecare", "band_fund", "band_weakness", "band_ioleta"];
+/// 伊奥莱塔·罗素 (battle side only: misc.rs act1autochess_band19_buff + attr_common_global_buff, act2autochess_band3_buff), Touch
+/// (battle side: misc.rs install_map_chars; the teammates' fields by Game::team_medic)
+pub const PORTED_BANDS: [&str; 7] = ["band_bonus", "band_amiya", "band_takecare", "band_fund", "band_weakness", "band_ioleta", "band_amedic"];
 /// the strategies a co-op draft offers without being asked for others (crate::coop::draft_bands): the four of the shipped nets, so
 /// a draw among them stays what it was before more strategies were ported
 pub const DRAFT_BANDS: [&str; 4] = ["band_bonus", "band_amiya", "band_takecare", "band_fund"];
@@ -148,7 +149,7 @@ impl<'d> Game<'d> {
             layers: vec![], bonds: vec![None; d.bonds.len()], bond_count_bonus: vec![], effects: vec![], bounties: vec![], counters: Default::default(), rc: Default::default(),
             deploy_cap_bonus: 0, deploy_cap_min: 0, stats: Default::default(), credited_kills: 0.0, command: None, command_marks: vec![], command_drafts: vec![],
             loadout: vec![], deploy_map: None, deploy_field: None, legality_stale: false, temp_layers: None, defer_item_merge: 0,
-            econ_acc: vec![], econ_snap: None, econ_links: vec![], econ_bounty: 0.0, bot_fa_hunt: None, bot_focus: None, bot_focus_id: None, fm_cache: Default::default(), ended: false, merged_pieces: vec![], battle_living_chess: 0, todo_hits: 0, wrs_s: 0, real_battles: false, diy: None, jsd: 0, econ_d: vec![], mates: vec![], mates_items: vec![],
+            econ_acc: vec![], econ_snap: None, econ_links: vec![], econ_bounty: 0.0, bot_fa_hunt: None, bot_focus: None, bot_focus_id: None, fm_cache: Default::default(), ended: false, merged_pieces: vec![], battle_living_chess: 0, todo_hits: 0, wrs_s: 0, real_battles: false, diy: None, jsd: 0, econ_d: vec![], mates: vec![], mates_items: vec![], team_medic: false, restocked: false,
         };
         g.bonds = g.compute_bonds();
         g
@@ -208,6 +209,7 @@ impl<'d> Game<'d> {
         let owners: Vec<u32> = self.board.v.iter().filter(|x| x.1.kind == Kind::Chess).map(|x| x.1.uid).collect();
         for u in owners { self.grant_tokens_for(u); }
         self.roll_shop(true);
+        self.restocked = !self.shop.frozen;
         self.shop.frozen = false;
         for s in self.shop.slots.iter_mut().flatten() { s.frozen = false; }
         self.recompute();

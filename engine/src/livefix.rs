@@ -38,6 +38,7 @@ fn mask() -> u32 {
 /// is the fix `bit` (DIFFLV, …) on
 #[inline]
 pub fn on(bit: u32) -> bool {
+    if crate::remake::on() { return false; }
     #[cfg(feature = "audit-switches")]
     { mask() & bit != 0 }
     #[cfg(not(feature = "audit-switches"))]

@@ -273,4 +273,9 @@ pub struct Game<'d> {
     /// 联合模拟 (unless SH_COOP_ITEMPOOL=0): per base item (by its index) the copies the other living seats hold, refreshed like `mates`:
     /// they count against the one shared stock (item_held); empty otherwise and in solo
     pub mates_items: Vec<i64>,
+    /// 联合模拟: some seat of the match took Touch (band_amedic), whose medic stands on every seat's field for the whole match, its holder
+    /// eliminated or not (Match.teamMedicGranted)
+    pub team_medic: bool,
+    /// this round's start restocked the shop (it was not frozen): the remake's onRoundStart `restocked`
+    pub restocked: bool,
 }

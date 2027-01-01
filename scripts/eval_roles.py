@@ -4,7 +4,7 @@
   python scripts/eval_roles.py run <out dir> <games> <seed0> [band=<net export> …]     strategies not named play models/econ-v0.3.2
   python scripts/eval_roles.py compare <base> <new> [band …]     <out dir> or a train_roles eval_NNN.json; same seeds; new − base
 
-compare prints, per strategy, the terms and the three role scores, with 95 % intervals over the matches."""
+compare prints, per strategy, the terms and the role scores, with 95 % intervals over the matches."""
 import json, math, os, statistics as st, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -14,7 +14,9 @@ import role_reward  # noqa: E402
 BASE = os.path.join(ROOT, 'models', 'econ-v0.3.2')
 
 
-def rows_of(G): return [dict(seed=g['seed'], band=g['band'], **role_reward.parts(g)) for g in G if not g.get('err')]
+def rows_of(G):
+    role_reward.attach_ward(G, os.environ.get('WARD', 'band_bonus'))   # the guard role's terms: the protected strategy's LP
+    return [dict(seed=g['seed'], band=g['band'], **role_reward.parts(g)) for g in G if not g.get('err')]
 
 
 def run(out, games, seed0, *nets):

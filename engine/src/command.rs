@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn passive_bands_have_no_usable_command() {
         let Some(d) = data() else { return };
-        for band in ["band_bonus", "band_amiya", "band_takecare", "band_weakness", "band_ioleta"] {
+        for band in ["band_bonus", "band_amiya", "band_takecare", "band_weakness", "band_ioleta", "band_amedic"] {
             let mut g = prep(d, band, 7);
             assert!(g.command.is_some(), "{}", band);
             assert!(g.command_usable_no_target().is_none(), "{}", band);
@@ -334,7 +334,9 @@ mod tests {
 
     /// a round-3 normal field of `band` with four tier-1 operators, the first `elites` of them elite; None without the data.
     /// BAND_SPEC_OUT=<dir>: the battle input is also written there, one sim_cov / synth_ref record per file
-    fn band_battle(band: &str, effect: &str, elites: usize) -> Option<crate::sim::Battle> {
+    fn band_battle(band: &str, effect: &str, elites: usize) -> Option<crate::sim::Battle> { band_battle_in(band, effect, elites, false) }
+    /// … `medic`: in a co-op match in which a seat holds Touch
+    fn band_battle_in(band: &str, effect: &str, elites: usize, medic: bool) -> Option<crate::sim::Battle> {
         let d = data()?;
         let path = std::env::var("SH_SIMDATA").unwrap_or_else(|_| "../data/simdata_v3_1_1_diy_p1.json".into());
         if !std::path::Path::new(&path).exists() { eprintln!("skip: no sim data at {}", path); return None; }
@@ -342,7 +344,7 @@ mod tests {
         let sim = crate::teach::SimCtx::load(&path);
         let mut g = prep(d, band, 31);
         assert_eq!(g.command.as_ref().unwrap().current_effect_id.as_deref(), Some(effect));
-        g.shop.level = 6;
+        g.shop.level = 6; g.team_medic = medic;
         let base: Vec<CId> = (0..d.chess.len() as CId).filter(|&c| { let r = d.ch(c); !r.is_golden && r.tier == Some(1) && r.golden.is_some() && !g.diy_unfilled(c) && !g.chess_excluded(c) && g.pool.has(d.base_chess(c)) && g.pool.left(d.base_chess(c)) > 0 }).take(4).collect();
         for (i, c) in base.into_iter().enumerate() {
             let id = if i < elites { d.ch(c).golden.unwrap() } else { c };
@@ -355,7 +357,7 @@ mod tests {
         let spec = crate::teach::normal_opts(&mut g, &sim.seat, &wave, &plan, 1);
         assert_eq!(spec["players"][0]["commandEffectId"], effect);
         if let Ok(dir) = std::env::var("BAND_SPEC_OUT") {
-            let name = format!("{}_{}", band, elites);
+            let name = format!("{}{}_{}", band, if medic { "_mate" } else { "" }, elites);
             std::fs::write(format!("{}/{}.jsonl", dir, name), format!("{}\n", serde_json::json!({ "r": 3, "i": 0, "name": name, "seed": 1, "spec": spec, "cap": 5400 }))).unwrap();
         }
         Some(crate::sim::Battle::new(sim.data.clone(), &spec, 1, "r:ai_0"))
@@ -389,6 +391,24 @@ mod tests {
             let mut got: Vec<(f64, f64)> = my_ops(&b).into_iter().map(|u| (buff_mod(&b, u, k, "atkPct"), buff_mod(&b, u, k, "aspd"))).collect();
             got.sort_by(|x, y| y.partial_cmp(x).unwrap());
             assert_eq!(got, (0..4).map(|i| if i < n { (0.16, 16.0) } else { (0.0, 0.0) }).collect::<Vec<_>>(), "{} elites", n);
+        }
+    }
+
+    /// Touch 外勤医疗: a 预备干员-医疗 on the seat's field, from two elite operators on Touch instead; on a teammate's field too, and
+    /// none without the strategy in the match
+    #[test]
+    fn amedic_medic_on_every_field() {
+        let medics = |b: &crate::sim::Battle| -> Vec<String> { b.ally_units.iter().copied().filter(|&u| b.units[u].alive && matches!(b.units[u].def_id.as_str(), "char_605_cmedic" | "char_613_acmedc")).map(|u| b.units[u].def_id.to_string()).collect() };
+        for n in 0..=3usize {
+            let want = vec![if n >= 2 { "char_613_acmedc" } else { "char_605_cmedic" }.to_string()];
+            for (band, effect, mate) in [("band_amedic", "aceffect_band_61", false), ("band_amedic", "aceffect_band_61", true), ("band_amiya", "aceffect_band_22", true)] {
+                let Some(mut b) = band_battle_in(band, effect, n, mate) else { return };
+                for _ in 0..5 { b.step(); }
+                assert_eq!(medics(&b), want, "{} (team grant {}), {} elites", band, mate, n); assert_eq!(my_ops(&b).len(), 4);
+            }
+            let Some(mut b) = band_battle("band_amiya", "aceffect_band_22", n) else { return };
+            for _ in 0..5 { b.step(); }
+            assert!(medics(&b).is_empty(), "no Touch in the match, {} elites", n);
         }
     }
 
