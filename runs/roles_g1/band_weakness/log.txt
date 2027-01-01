@@ -1,0 +1,2 @@
+iter 45 band band_weakness seats 240 R 32.261 hcDmg 0.1764 faDmg 0.1997 steps 61222 pl 0.0005 vl 0.012 ev 0.150 ent 0.576 kl 0.0074 klBC 0.068 clip 0.071
+iter 46 band band_weakness seats 240 R 32.506 hcDmg 0.1870 faDmg 0.2052 steps 61050 pl -0.0013 vl 0.012 ev 0.133 ent 0.595 kl 0.0064 klBC 0.079 clip 0.070

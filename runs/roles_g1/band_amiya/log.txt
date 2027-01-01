@@ -1,0 +1,2 @@
+iter 45 band band_amiya seats 240 R 31.766 hcDmg 0.1853 faDmg 0.2036 steps 62117 pl 0.0019 vl 0.012 ev 0.156 ent 0.566 kl 0.0074 klBC 0.063 clip 0.068
+iter 46 band band_amiya seats 240 R 32.708 hcDmg 0.1891 faDmg 0.2016 steps 62999 pl 0.0017 vl 0.011 ev 0.115 ent 0.587 kl 0.0074 klBC 0.075 clip 0.069
