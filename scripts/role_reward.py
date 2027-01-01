@@ -7,9 +7,12 @@ ROUNDS = 13          # the normal rounds; 14 = the Final Assault
 TEAM_LP = 90.0       # the four starting LP together
 LAYERS = 2000.0
 BOSS_RATE = 4.0      # own damage that would empty a boss four times within its countdown scores 1
-KEYS = ('clean', 'help', 'lp', 'clear', 'fast', 'lay', 'dps', 'hc', 'safe', 'ready')   # hc, the seat's share of the Hidden Core damage, is only logged
+KEYS = ('clean', 'help', 'lp', 'clear', 'fast', 'lay', 'dps', 'hc', 'safe', 'ready', 'hold')   # hc, the seat's share of the Hidden Core damage, is only logged
 WEIGHTS = {'defend': dict(clean=10, help=8, lp=4, clear=4), 'cast': dict(clean=2, clear=4, fast=4, lay=20, dps=12)}
-WEIGHTS['guard'] = dict(safe=24, clean=8, ready=6, clear=6)
+WEIGHTS['guard'] = dict(hold=24, clean=4, ready=4, safe=4, clear=4)
+# what one more teammate holding its line in round 1 … 13 saves the protected seat, as a share of all of it: 480 matches on the remake's
+# dev r130 (the seat loses 5.0 LP when it leaks and no teammate held, 1.8 with one, 0.2 with two; each round by its own losses)
+HOLD = (0.015, 0.005, 0.01, 0.04, 0.02, 0.03, 0.11, 0.265, 0.10, 0.075, 0.115, 0.19, 0.025)
 WEIGHTS['mix'] = {k: (WEIGHTS['defend'].get(k, 0) + WEIGHTS['cast'].get(k, 0)) / 2 for k in KEYS}
 
 
@@ -76,7 +79,8 @@ def parts(g):
     return dict(clean=clean, help=sum(x for _, x in done) / len(done) if done else clean, lp=min(1.0, max(0.0, c.get('teamLp') or 0) / TEAM_LP),
                 clear=float(bool(r.get('hcl'))), fast=((c.get('faRem') or 0) + (c.get('hcRem') or 0)) / 2, lay=_layers(row),
                 dps=(_rate(c, 'fa') + _rate(c, 'hc')) / 2, hc=float(c.get('hcDmg') or 0),
-                safe=1 - sum(ward_lost(g).values()) if g.get('ward') else 0.0, ready=sum(x for _, x in rd) / len(rd) if rd else clean)
+                safe=1 - sum(ward_lost(g).values()) if g.get('ward') else 0.0, ready=sum(x for _, x in rd) / len(rd) if rd else clean,
+                hold=sum(h for x, h in enumerate(HOLD, 1) if x not in leaked))
 
 
 def rounds(role, g):
@@ -86,6 +90,7 @@ def rounds(role, g):
     out = [0.0] * (ROUNDS + 2); rec = _record(g); w = WEIGHTS[role]
     if not rec: return out
     r, c, leaked, done = rec; W = lambda k: w.get(k, 0)
+    for x in range(1, ROUNDS + 1): out[x] += (x not in leaked) * W('hold') * HOLD[x - 1]
     for x in range(1, ROUNDS + 1): out[x] += (x not in leaked) * (W('clean') + (0 if done else W('help'))) / ROUNDS
     for x, y in done: out[min(x, ROUNDS + 1)] += W('help') * y / len(done)
     if W('ready'):

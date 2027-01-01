@@ -68,6 +68,10 @@ class Guard(unittest.TestCase):   # the player's seat (band_bonus) loses 2 LP in
     def test_the_protected_seat_out(self):
         a, _ = self.games([[r, 18 if r <= 3 else 6] for r in range(1, 6)], dead=True); self.assertAlmostEqual(R.parts(a)['safe'], 0)
 
+    def test_hold_counts_the_rounds_by_what_they_cost(self):
+        self.assertAlmostEqual(sum(R.HOLD), 1); self.assertEqual(len(R.HOLD), R.ROUNDS)
+        a, _ = self.games(None, unite=[un(8, leaker=True, leakers=(1,)), un(2, leaker=True, leakers=(1,))]); self.assertAlmostEqual(R.parts(a)['hold'], 1 - 0.265 - 0.005)
+
     def test_ready(self):   # round 2 helped and killed half; round 4 clean, not picked; round 5 leaked itself; round 6 only its own leak
         u = [un(2, helper=True, leakers=(0,), killed=5), un(4, leakers=(0,)), un(5, leaker=True, leakers=(0, 1)), un(6, leaker=True, leakers=(1,))]
         a, _ = self.games(None, unite=u); self.assertAlmostEqual(R.parts(a)['ready'], 1.5 / 3)
@@ -76,8 +80,8 @@ class Guard(unittest.TestCase):   # the player's seat (band_bonus) loses 2 LP in
         lp = [[r, 18 if r <= 3 else 16 if r <= 8 else 9] for r in range(1, 15)]; w = R.WEIGHTS['guard']
         for u in ([], [un(2, helper=True, leakers=(0,), killed=5), un(5, leaker=True, leakers=(0, 1))]):
             a, _ = self.games(lp, unite=u); p = R.parts(a); x = R.rounds('guard', a)
-            self.assertAlmostEqual(sum(x), sum(w[k] * p[k] for k in ('safe', 'clean', 'ready')))
-            self.assertAlmostEqual(x[8], w['safe'] * (1 / 13 - 7 / 18) + w['clean'] / 13 + (0 if u else w['ready'] / 13))
+            self.assertAlmostEqual(sum(x), sum(w[k] * p[k] for k in ('safe', 'clean', 'ready', 'hold')))
+            self.assertAlmostEqual(x[8], w['safe'] * (1 / 13 - 7 / 18) + w['clean'] / 13 + w['hold'] * R.HOLD[7] + (0 if u else w['ready'] / 13))
 
 
 class Score(unittest.TestCase):
@@ -133,7 +137,7 @@ class Rounds(unittest.TestCase):
                   seat([], dead, team=0, hcl=False, hc=0, dead=True), seat([], high)):
             p = R.parts(g)
             for role, w in R.WEIGHTS.items():
-                self.assertAlmostEqual(sum(R.rounds(role, g)), sum(w.get(k, 0) * p[k] for k in ('clean', 'help', 'ready', 'lay')))
+                self.assertAlmostEqual(sum(R.rounds(role, g)), sum(w.get(k, 0) * p[k] for k in ('clean', 'help', 'ready', 'hold', 'lay')))
         self.assertEqual(sum(R.rounds('mix', {'real': None})), 0)
 
     def test_the_final_assault_kill_is_paid_in_round_14(self):
