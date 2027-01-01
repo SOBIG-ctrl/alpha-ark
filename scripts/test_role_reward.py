@@ -1,5 +1,5 @@
 """python scripts/test_role_reward.py"""
-import os, sys, unittest
+import os, sys, unittest, unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import role_reward as R
 import train_roles as T
@@ -54,6 +54,15 @@ class Parts(unittest.TestCase):
         self.assertAlmostEqual(R.parts(a)['dps'], R.parts(b)['dps'])
 
     def test_no_record(self): self.assertEqual(set(R.parts({'real': None}).values()), {0.0})
+
+
+class LearningRate(unittest.TestCase):
+    def test_the_set_rate_replaces_the_saved_one(self):
+        s = {'opt': {'param_groups': [{'lr': 3e-5}]}}
+        with unittest.mock.patch.dict(os.environ, {'ECON_LR': '8e-5'}): T.set_lr(s)
+        self.assertEqual(s['opt']['param_groups'][0]['lr'], 8e-5)
+        with unittest.mock.patch.dict(os.environ): os.environ.pop('ECON_LR', None); T.set_lr(s)
+        self.assertEqual(s['opt']['param_groups'][0]['lr'], 8e-5)
 
 
 class Guard(unittest.TestCase):   # the player's seat (band_bonus) loses 2 LP in round 3 and 7 in round 8

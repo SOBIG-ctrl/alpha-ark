@@ -59,6 +59,13 @@ def per_band(s, bands):
     return out
 
 
+def set_lr(s):
+    """a saved optimizer carries its own learning rate into the run that loads it: ECON_LR, when set, replaces it"""
+    lr = os.environ.get('ECON_LR')
+    if lr and s.get('opt'):
+        for g in s['opt']['param_groups']: g['lr'] = float(lr)
+
+
 def continue_from(src, run, bands):
     """copy the bands' state.pt of another run (or {band: run}) into a run that has none yet → the first iteration to train"""
     import torch
@@ -72,7 +79,7 @@ def continue_from(src, run, bands):
     for b, p in ps.items():
         q = os.path.join(run, b, 'state.pt')
         if os.path.exists(q): continue
-        os.makedirs(os.path.dirname(q), exist_ok=True); s = torch.load(p, map_location='cpu', weights_only=False); s['iter'] = last; torch.save(s, q)
+        os.makedirs(os.path.dirname(q), exist_ok=True); s = torch.load(p, map_location='cpu', weights_only=False); s['iter'] = last; set_lr(s); torch.save(s, q)
     return last + 1
 
 
