@@ -3,8 +3,12 @@
   python scripts/ward_report.py <base out dir> <new out dir> [band_bonus]      dirs may be comma-separated lists of parts
 
 Per match, of the protected seat: LP lost in rounds 1–13, whether it fell to 10 LP or less, whether it was out, the share of rounds with two or
-more teammates holding their own line; the Hidden Core's clear; both leaders' kill seconds (matches that killed them in both runs)."""
+more teammates holding their own line, rounds in which all four leaked (nobody can help); each seat's share of rounds held, and the same weighted
+by what the rounds cost (role_reward.HOLD); the Hidden Core's clear; both leaders' kill seconds (matches that killed them in both runs)."""
 import json, math, os, statistics as st, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import role_reward  # noqa: E402
 
 
 def load(dirs, ward):
@@ -16,15 +20,12 @@ def load(dirs, ward):
         b = gs.get(ward)
         if not b or any(g.get('err') for g in gs.values()): continue
         r, c = b['real'], b['real']['coop']; rows = [x for x in r['lp'] if x[0] <= 14]; dead = bool(r.get('dead')) and rows[-1][0] < 14
-        low = 0 if dead else min(x[1] for x in rows); un = {e['r']: e for e in c['unite']}
-        two = sum(len([k for k in un[i]['leakers'] if k != c['seat']]) <= 1 if i in un else 1 for i in range(1, 14)) / 13
-        out[s] = {'LP lost': rows[0][1] - low, '10 LP or less': float(low <= 10), 'out': float(dead), '2+ teammates clean': two, 'clear': float(bool(r.get('hcl'))),
-                  'Final Assault s': c.get('faSec'), 'Hidden Core s': c.get('hcSec'), **{f'{k} clean': clean(g) for k, g in gs.items()}}
+        low = 0 if dead else min(x[1] for x in rows); lk = {k: role_reward._record(g)[2] for k, g in gs.items()}
+        held = [sum(i not in x for k, x in lk.items() if k != ward) for i in range(1, 14)]   # a round all four leaked in has no 聯防 record
+        out[s] = {'LP lost': rows[0][1] - low, '10 LP or less': float(low <= 10), 'out': float(dead), '2+ teammates held': sum(n >= 2 for n in held) / 13, 'rounds nobody held': float(sum(n == 0 and i in lk[ward] for i, n in enumerate(held, 1))), 'clear': float(bool(r.get('hcl'))),
+                  'Final Assault s': c.get('faSec'), 'Hidden Core s': c.get('hcSec'), **{f'{k} clean': 1 - len(x) / 13 for k, x in lk.items()},
+                  **{f'{k} hold': role_reward.parts(g)['hold'] for k, g in gs.items()}}
     return out
-
-
-def clean(g):
-    c = g['real']['coop']; n = {e['r'] for e in c['unite'] if e['leaker']}; return 1 - len([r for r in n if r <= 13]) / 13
 
 
 def main(a, b, ward='band_bonus'):
