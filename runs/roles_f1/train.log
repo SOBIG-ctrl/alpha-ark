@@ -11,3 +11,15 @@ iter 41 games 960 err 0 R 7.484 median 6.235 steps 188174 dead 0.000 fa 1.000 hi
 iter 41 band band_amedic seats 240 R 36.453 hcDmg 0.1700 faDmg 0.1855 steps 63671 pl -0.0006 vl 0.011 ev -0.003 ent 0.590 kl 0.0072 klBC 0.017 clip 0.081
 iter 41 band band_amiya seats 240 R 37.313 hcDmg 0.1991 faDmg 0.2081 steps 62502 pl -0.0032 vl 0.010 ev -0.022 ent 0.576 kl 0.0075 klBC 0.020 clip 0.077
 iter 41 band band_weakness seats 240 R 37.747 hcDmg 0.1931 faDmg 0.2072 steps 62001 pl 0.0024 vl 0.010 ev -0.002 ent 0.584 kl 0.0076 klBC 0.016 clip 0.074
+train_roles: {'band_amedic': 'guard', 'band_amiya': 'guard', 'band_weakness': 'guard'}, fixed ['band_bonus'], init {'band_amedic': 'runs/guard_src', 'band_amiya': 'runs/roles_b3', 'band_weakness': 'runs/roles_c1'}; R = role score
+ppo_attn --coop-nets: start 42 mode mode_multi_abyss iters 44 games 240 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_amedic band_amiya band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 42 games 960 err 0 R 7.468 median 6.066 steps 185744 dead 0.000 fa 0.996 hid 0.996 hc 0.996 tb 0.000 roll 1142s 1594s upd 452s
+iter 42 band band_amedic seats 240 R 36.413 hcDmg 0.1642 faDmg 0.1663 steps 62045 pl 0.0022 vl 0.010 ev 0.060 ent 0.595 kl 0.0090 klBC 0.028 clip 0.081
+iter 42 band band_amiya seats 240 R 37.650 hcDmg 0.1899 faDmg 0.2061 steps 62030 pl -0.0006 vl 0.010 ev 0.044 ent 0.575 kl 0.0078 klBC 0.031 clip 0.075
+iter 42 band band_weakness seats 240 R 37.557 hcDmg 0.1903 faDmg 0.1988 steps 61669 pl 0.0010 vl 0.009 ev 0.041 ent 0.603 kl 0.0073 klBC 0.029 clip 0.074
+iter 43 games 960 err 0 R 7.474 median 6.197 steps 186722 dead 0.000 fa 1.000 hid 1.000 hc 0.988 tb 0.000 roll 1116s 1594s upd 478s
+iter 43 band band_amedic seats 240 R 36.106 hcDmg 0.1733 faDmg 0.1868 steps 63084 pl -0.0050 vl 0.011 ev 0.062 ent 0.590 kl 0.0080 klBC 0.040 clip 0.080
+iter 43 band band_amiya seats 240 R 36.946 hcDmg 0.1919 faDmg 0.2057 steps 62405 pl -0.0024 vl 0.011 ev 0.110 ent 0.570 kl 0.0083 klBC 0.037 clip 0.074
+iter 43 band band_weakness seats 240 R 37.395 hcDmg 0.1787 faDmg 0.1992 steps 61233 pl 0.0019 vl 0.012 ev 0.112 ent 0.589 kl 0.0073 klBC 0.045 clip 0.076
