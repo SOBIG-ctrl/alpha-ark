@@ -1,0 +1,55 @@
+{
+ "roles": {
+  "band_amedic": "guard",
+  "band_amiya": "guard",
+  "band_weakness": "guard"
+ },
+ "fixed": {
+  "band_bonus": "runs/roles_b3/band_bonus_cur"
+ },
+ "init": {
+  "band_amedic": "runs/roles_b3/band_amiya/state.pt",
+  "band_amiya": "runs/roles_b3/band_amiya/state.pt",
+  "band_weakness": "runs/roles_c1/band_weakness/state.pt"
+ },
+ "weights": {
+  "defend": {
+   "clean": 10,
+   "help": 8,
+   "lp": 4,
+   "clear": 4
+  },
+  "cast": {
+   "clean": 2,
+   "clear": 4,
+   "fast": 4,
+   "lay": 20,
+   "dps": 12
+  },
+  "guard": {
+   "safe": 24,
+   "clean": 8,
+   "ready": 6,
+   "clear": 6
+  },
+  "mix": {
+   "clean": 6.0,
+   "help": 4.0,
+   "lp": 2.0,
+   "clear": 4.0,
+   "fast": 2.0,
+   "lay": 10.0,
+   "dps": 6.0,
+   "hc": 0.0,
+   "safe": 0.0,
+   "ready": 0.0
+  }
+ },
+ "early": true,
+ "ward": "band_bonus",
+ "from": {
+  "band_amedic": "runs/guard_src",
+  "band_amiya": "runs/roles_b3",
+  "band_weakness": "runs/roles_c1"
+ }
+}

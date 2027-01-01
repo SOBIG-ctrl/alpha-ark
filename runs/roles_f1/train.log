@@ -1,0 +1,13 @@
+train_roles: {'band_amedic': 'guard', 'band_amiya': 'guard', 'band_weakness': 'guard'}, fixed ['band_bonus'], init {'band_amedic': 'runs/guard_src', 'band_amiya': 'runs/roles_b3', 'band_weakness': 'runs/roles_c1'}; R = role score
+ppo_attn --coop-nets: start 40 mode mode_multi_abyss iters 42 games 240 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_amedic band_amiya band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+value calibrated: {'band_amedic': '×1.604 +0.965', 'band_amiya': '×1.789 +0.814', 'band_weakness': '×1.341 +1.573'}
+iter 40 games 960 err 0 R 7.496 median 6.038 steps 186200 dead 0.000 fa 1.000 hid 1.000 hc 0.996 tb 0.000 roll 1228s 1754s upd 525s
+iter 40 band band_amedic seats 240 R 36.387 hcDmg 0.1668 faDmg 0.1779 steps 63064 pl 0.0004 vl 0.010 ev 0.103 ent 0.562 kl 0.0072 klBC 0.008 clip 0.077
+iter 40 band band_amiya seats 240 R 37.685 hcDmg 0.1950 faDmg 0.2043 steps 62097 pl -0.0030 vl 0.010 ev 0.127 ent 0.566 kl 0.0074 klBC 0.008 clip 0.076
+iter 40 band band_weakness seats 240 R 37.686 hcDmg 0.1839 faDmg 0.2019 steps 61039 pl 0.0005 vl 0.011 ev 0.096 ent 0.579 kl 0.0084 klBC 0.008 clip 0.076
+iter 41 games 960 err 0 R 7.484 median 6.235 steps 188174 dead 0.000 fa 1.000 hid 1.000 hc 0.992 tb 0.000 roll 1063s 1578s upd 514s
+iter 41 band band_amedic seats 240 R 36.453 hcDmg 0.1700 faDmg 0.1855 steps 63671 pl -0.0006 vl 0.011 ev -0.003 ent 0.590 kl 0.0072 klBC 0.017 clip 0.081
+iter 41 band band_amiya seats 240 R 37.313 hcDmg 0.1991 faDmg 0.2081 steps 62502 pl -0.0032 vl 0.010 ev -0.022 ent 0.576 kl 0.0075 klBC 0.020 clip 0.077
+iter 41 band band_weakness seats 240 R 37.747 hcDmg 0.1931 faDmg 0.2072 steps 62001 pl 0.0024 vl 0.010 ev -0.002 ent 0.584 kl 0.0076 klBC 0.016 clip 0.074
