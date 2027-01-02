@@ -1,0 +1,2 @@
+iter 53 band band_amedic seats 240 R 27.666 hcDmg 0.1733 faDmg 0.1765 steps 61581 pl 0.0020 vl 0.050 ev 0.168 ent 0.608 kl 0.0130 klBC 0.194 clip 0.104
+iter 54 band band_amedic seats 240 R 28.396 hcDmg 0.1773 faDmg 0.1871 steps 61409 pl -0.0006 vl 0.045 ev 0.224 ent 0.632 kl 0.0123 klBC 0.200 clip 0.096
