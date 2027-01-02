@@ -22,3 +22,11 @@ iter 58 games 960 err 0 R 7.494 median 6.052 steps 186603 dead 0.000 fa 1.000 hi
 iter 58 band band_amedic seats 240 R 28.191 hcDmg 0.1667 faDmg 0.1877 steps 61546 pl 0.0037 vl 0.046 ev 0.145 ent 0.645 kl 0.0124 klBC 0.267 clip 0.102
 iter 58 band band_amiya seats 240 R 32.233 hcDmg 0.1767 faDmg 0.1961 steps 63795 pl -0.0009 vl 0.031 ev 0.148 ent 0.676 kl 0.0099 klBC 0.264 clip 0.097
 iter 58 band band_weakness seats 240 R 33.294 hcDmg 0.1808 faDmg 0.2014 steps 61262 pl 0.0024 vl 0.031 ev 0.118 ent 0.653 kl 0.0125 klBC 0.268 clip 0.103
+iter 59 games 960 err 0 R 7.431 median 5.607 steps 188925 dead 0.000 fa 0.992 hid 0.992 hc 0.983 tb 0.000 roll 1033s 1452s upd 418s
+iter 59 band band_amedic seats 240 R 27.565 hcDmg 0.1495 faDmg 0.1746 steps 62088 pl 0.0025 vl 0.045 ev 0.207 ent 0.653 kl 0.0124 klBC 0.285 clip 0.102
+iter 59 band band_amiya seats 240 R 32.476 hcDmg 0.1738 faDmg 0.1875 steps 64839 pl 0.0002 vl 0.032 ev 0.099 ent 0.696 kl 0.0092 klBC 0.277 clip 0.095
+iter 59 band band_weakness seats 240 R 32.442 hcDmg 0.1824 faDmg 0.2024 steps 61998 pl -0.0004 vl 0.031 ev 0.164 ent 0.671 kl 0.0112 klBC 0.288 clip 0.098
+iter 60 games 960 err 0 R 7.488 median 5.754 steps 188691 dead 0.000 fa 1.000 hid 1.000 hc 0.996 tb 0.000 roll 1003s 1422s upd 418s
+iter 60 band band_amedic seats 240 R 27.952 hcDmg 0.1683 faDmg 0.1874 steps 61795 pl -0.0002 vl 0.045 ev 0.241 ent 0.684 kl 0.0117 klBC 0.280 clip 0.100
+iter 60 band band_amiya seats 240 R 32.713 hcDmg 0.1853 faDmg 0.1946 steps 64657 pl -0.0020 vl 0.029 ev 0.155 ent 0.721 kl 0.0109 klBC 0.291 clip 0.095
+iter 60 band band_weakness seats 240 R 32.676 hcDmg 0.1678 faDmg 0.1906 steps 62239 pl 0.0012 vl 0.031 ev 0.238 ent 0.654 kl 0.0126 klBC 0.311 clip 0.105

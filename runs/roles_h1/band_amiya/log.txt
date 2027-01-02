@@ -4,3 +4,5 @@ iter 55 band band_amiya seats 240 R 32.276 hcDmg 0.1883 faDmg 0.1943 steps 63679
 iter 56 band band_amiya seats 240 R 32.442 hcDmg 0.1890 faDmg 0.2026 steps 62717 pl -0.0055 vl 0.034 ev 0.166 ent 0.669 kl 0.0116 klBC 0.255 clip 0.100
 iter 57 band band_amiya seats 240 R 32.850 hcDmg 0.1699 faDmg 0.1840 steps 63630 pl 0.0003 vl 0.029 ev 0.132 ent 0.688 kl 0.0117 klBC 0.284 clip 0.103
 iter 58 band band_amiya seats 240 R 32.233 hcDmg 0.1767 faDmg 0.1961 steps 63795 pl -0.0009 vl 0.031 ev 0.148 ent 0.676 kl 0.0099 klBC 0.264 clip 0.097
+iter 59 band band_amiya seats 240 R 32.476 hcDmg 0.1738 faDmg 0.1875 steps 64839 pl 0.0002 vl 0.032 ev 0.099 ent 0.696 kl 0.0092 klBC 0.277 clip 0.095
+iter 60 band band_amiya seats 240 R 32.713 hcDmg 0.1853 faDmg 0.1946 steps 64657 pl -0.0020 vl 0.029 ev 0.155 ent 0.721 kl 0.0109 klBC 0.291 clip 0.095
