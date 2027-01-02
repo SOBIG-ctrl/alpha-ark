@@ -6,3 +6,4 @@ iter 57 band band_weakness seats 240 R 32.473 hcDmg 0.1689 faDmg 0.1967 steps 61
 iter 58 band band_weakness seats 240 R 33.294 hcDmg 0.1808 faDmg 0.2014 steps 61262 pl 0.0024 vl 0.031 ev 0.118 ent 0.653 kl 0.0125 klBC 0.268 clip 0.103
 iter 59 band band_weakness seats 240 R 32.442 hcDmg 0.1824 faDmg 0.2024 steps 61998 pl -0.0004 vl 0.031 ev 0.164 ent 0.671 kl 0.0112 klBC 0.288 clip 0.098
 iter 60 band band_weakness seats 240 R 32.676 hcDmg 0.1678 faDmg 0.1906 steps 62239 pl 0.0012 vl 0.031 ev 0.238 ent 0.654 kl 0.0126 klBC 0.311 clip 0.105
+iter 61 band band_weakness seats 240 R 32.253 hcDmg 0.1675 faDmg 0.1890 steps 61436 pl -0.0002 vl 0.035 ev 0.076 ent 0.637 kl 0.0117 klBC 0.307 clip 0.102

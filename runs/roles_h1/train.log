@@ -47,3 +47,12 @@ iter 60 games 960 err 0 R 7.488 median 5.754 steps 188691 dead 0.000 fa 1.000 hi
 iter 60 band band_amedic seats 240 R 27.952 hcDmg 0.1683 faDmg 0.1874 steps 61795 pl -0.0002 vl 0.045 ev 0.241 ent 0.684 kl 0.0117 klBC 0.280 clip 0.100
 iter 60 band band_amiya seats 240 R 32.713 hcDmg 0.1853 faDmg 0.1946 steps 64657 pl -0.0020 vl 0.029 ev 0.155 ent 0.721 kl 0.0109 klBC 0.291 clip 0.095
 iter 60 band band_weakness seats 240 R 32.676 hcDmg 0.1678 faDmg 0.1906 steps 62239 pl 0.0012 vl 0.031 ev 0.238 ent 0.654 kl 0.0126 klBC 0.311 clip 0.105
+train_roles: {'band_amedic': 'guard', 'band_amiya': 'guard', 'band_weakness': 'guard'}, fixed ['band_bonus'], init runs/roles_g1; R = role score
+ppo_attn --coop-nets: start 61 mode mode_multi_abyss iters 63 games 240 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_amedic band_amiya band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 61 games 960 err 0 R 7.446 median 5.676 steps 186614 dead 0.000 fa 0.996 hid 0.996 hc 0.979 tb 0.000 roll 1030s 1442s upd 412s
+iter 61 band band_amedic seats 240 R 27.878 hcDmg 0.1575 faDmg 0.1780 steps 61728 pl 0.0103 vl 0.044 ev 0.272 ent 0.648 kl 0.0132 klBC 0.290 clip 0.101
+iter 61 band band_amiya seats 240 R 32.456 hcDmg 0.1683 faDmg 0.1889 steps 63450 pl -0.0020 vl 0.031 ev 0.203 ent 0.704 kl 0.0105 klBC 0.293 clip 0.093
+iter 61 band band_weakness seats 240 R 32.253 hcDmg 0.1675 faDmg 0.1890 steps 61436 pl -0.0002 vl 0.035 ev 0.076 ent 0.637 kl 0.0117 klBC 0.307 clip 0.102
+stop file: ending after iteration 61
