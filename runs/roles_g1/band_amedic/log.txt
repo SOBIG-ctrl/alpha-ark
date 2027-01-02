@@ -4,3 +4,5 @@ iter 47 band band_amedic seats 240 R 27.045 hcDmg 0.1769 faDmg 0.1815 steps 6226
 iter 48 band band_amedic seats 240 R 27.263 hcDmg 0.1646 faDmg 0.1717 steps 61275 pl 0.0038 vl 0.016 ev 0.148 ent 0.601 kl 0.0283 klBC 0.122 clip 0.151
 iter 49 band band_amedic seats 240 R 27.806 hcDmg 0.1866 faDmg 0.1897 steps 61970 pl -0.0034 vl 0.015 ev 0.164 ent 0.603 kl 0.0124 klBC 0.127 clip 0.102
 iter 50 band band_amedic seats 240 R 26.863 hcDmg 0.1751 faDmg 0.1834 steps 61890 pl 0.0033 vl 0.015 ev 0.171 ent 0.606 kl 0.0164 klBC 0.148 clip 0.106
+iter 51 band band_amedic seats 240 R 27.655 hcDmg 0.1676 faDmg 0.1809 steps 62015 pl -0.0016 vl 0.016 ev 0.127 ent 0.609 kl 0.0129 klBC 0.162 clip 0.103
+iter 52 band band_amedic seats 240 R 26.933 hcDmg 0.1750 faDmg 0.1848 steps 61702 pl -0.0034 vl 0.015 ev 0.199 ent 0.619 kl 0.0158 klBC 0.183 clip 0.102
