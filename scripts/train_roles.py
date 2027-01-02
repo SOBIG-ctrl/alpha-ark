@@ -12,6 +12,7 @@ FROM        another run dir: a fresh run starts from its nets and optimizers (<F
             iterations then count on from the latest of them
 EARLY       1 (default): each round's points are credited when the round ends (role_reward.rounds); 0: all at the match's end
 WARD        the strategy the guard role protects (default band_bonus, the player's)
+GAE_LAMBDA  the trainer's λ (default its own 0.95)
 DROP_FIXED  1 (default): the steps of the strategies not trained leave the rollout's files before they are loaded, which saves their memory
             and changes nothing else; 0: load them
 The ECON_* settings of the design are filled in where they are unset. Resumes from <run>/<band>/state.pt; <run>/stop ends the run after
@@ -125,6 +126,8 @@ def patch_source(src, bands, fixed):
     for old, new in (
             ("COOP_BANDS = ['band_bonus', 'band_fund', 'band_amiya', 'band_takecare']", f'COOP_BANDS = {bands!r}'),
             ("""','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS)}""", """','.join(f"{b}={B[b]['cur']}" for b in COOP_BANDS) + """ + repr(tail) + '}'),
+            # how far back a round's points reach: at 0.95 a decision three rounds earlier (some 60 steps) gets 5 % of them, at 0.985 40 %
+            ("LAM, CLIP, VF = 0.95, 0.2, 0.5", f"LAM, CLIP, VF = {float(os.environ.get('GAE_LAMBDA', 0.95))}, 0.2, 0.5"),
             # an INIT that is itself a co-op net has the teammate tensors
             ("net = load_init().to(dev); ref = load_init().to(dev)", "net = load_init(team=True).to(dev); ref = load_init(team=True).to(dev)"),
             ("prog(phase='load', t_phase=t1)\n        R = Roll(rdir, GPU_ROLL)\n        if R.N == 0", "prog(phase='load', t_phase=t1); DROP(rdir)\n        R = Roll(rdir, GPU_ROLL)\n        if R.N == 0"),
@@ -156,6 +159,7 @@ def main():
     os.makedirs(run, exist_ok=True)
     conf = dict(roles=roles, fixed={b: os.path.relpath(p, ROOT) for b, p in fixed.items()}, init=os.path.relpath(os.path.join(ROOT, init), ROOT) if one else init, weights=role_reward.WEIGHTS, early=early_on)
     if ward: conf['ward'] = ward
+    if os.environ.get('GAE_LAMBDA'): conf['lambda'] = float(os.environ['GAE_LAMBDA'])
     if src_run: src_run = per_band(src_run, roles); conf['from'] = src_run if isinstance(src_run, dict) else os.path.relpath(os.path.abspath(src_run), ROOT)
     cp = os.path.join(run, 'roles.json')
     if os.path.exists(cp):

@@ -114,6 +114,11 @@ class Patch(unittest.TestCase):
         s = T.patch_source(src, ['band_amiya'], {'band_bonus': '/x/net'})
         self.assertIn("COOP_BANDS = ['band_amiya']", s); self.assertIn('band_bonus=/x/net', s); self.assertIn('return r + EARLY(R)[idx]', s); self.assertIn('eg = WARDED(', s); compile(s, T.PPO, 'exec')
 
+    def test_lambda(self):
+        src = open(T.PPO, encoding='utf-8').read()
+        self.assertIn('LAM, CLIP, VF = 0.95, 0.2, 0.5', T.patch_source(src, ['band_amiya'], {}))
+        with unittest.mock.patch.dict(os.environ, {'GAE_LAMBDA': '0.985'}): self.assertIn('LAM, CLIP, VF = 0.985, 0.2, 0.5', T.patch_source(src, ['band_amiya'], {}))
+
     def test_changed_source_is_refused(self):
         with self.assertRaises(SystemExit): T.patch_source('COOP_BANDS = []', ['band_amiya'], {})
 
