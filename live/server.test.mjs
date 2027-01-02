@@ -10,12 +10,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO, startWithTeammates } from './start.mjs';
+import { readLog } from './logs.mjs';
 
 const { TestClient } = await import(pathToFileURL(path.join(REPO, 'test', 'helpers', 'wsClient.js')).href);
 const OURS = ['band_amedic', 'band_amiya', 'band_weakness'];
 
 async function room(log, matchHost, version = 'act3autochess@V3_1_2') {
-  process.env.LIVE_LOG = log;
+  process.env.LIVE_LOG = log; process.env.LIVE_LOGS = path.join(path.dirname(log), 'logs');
   const srv = await startWithTeammates({ port: 0, host: '127.0.0.1', quiet: true, assetIndex: false, studio: false, matchHost });
   const c = await TestClient.connect(`ws://127.0.0.1:${srv.port}/ws`), me = await c.hello('Player');
   const ask = async (msg, ms) => { const r = await c.request(msg, ms); assert.equal(r.t, 'ok', `${msg.t}: ${JSON.stringify(r)}`); return r; };
@@ -25,6 +26,8 @@ async function room(log, matchHost, version = 'act3autochess@V3_1_2') {
   for (let i = 0; i < 3; i++) await ask({ t: 'room.addBot' });
   return { srv, c, me, ask, close: async () => { await c.terminate(); await srv.close(); } };
 }
+/** the match log of a closed room: there is one, all of it can be read */
+const logOf = (log) => { const d = path.join(path.dirname(log), 'logs'), f = fs.readdirSync(d); assert.equal(f.length, 1); return readLog(path.join(d, f[0])); };
 const tmp = (name) => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mates-')), name);
 
 test('a person and our three teammates reach the first prep', { timeout: 120000 }, async () => {
@@ -44,6 +47,11 @@ test('a person and our three teammates reach the first prep', { timeout: 120000 
     assert.deepEqual(p.players.filter((y) => y.isBot).map((y) => y.bandId).sort(), [...OURS].sort());
     assert.doesNotMatch(fs.readFileSync(log, 'utf8'), /error|problem/);
   } finally { await close(); }
+  // the person leaves in round 1: what happened until then is in the log
+  const lines = logOf(log), did = (src) => lines.filter((l) => l.k === 'step' && l.src === src);
+  assert.equal(lines[0].k, 'head'); assert.deepEqual(lines[0].seats.map((s) => s.by).sort(), ['human', 'teammate', 'teammate', 'teammate']);
+  assert.deepEqual(did('human').map((l) => l.msg.t), ['g.infoReady', 'g.band', 'g.diyBring']);
+  assert.ok(did('teammate').some((l) => l.msg.t === 'g.buy'));
 });
 
 test('a room of another version keeps the built-in AI', { timeout: 120000 }, async () => {
@@ -82,6 +90,7 @@ test('two people, a cosmetic plugin: our teammates play and the prep has no time
     assert.ok(p.players.filter((y) => y.isBot).every((y) => OURS.includes(y.bandId)), p.players.map((y) => y.bandId).join());
     assert.doesNotMatch(fs.readFileSync(log, 'utf8'), /error|problem/);
   } finally { await mate?.terminate(); await r?.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  const [head] = logOf(log); assert.deepEqual(head.plugins.map((x) => [x.id, x.class]), [['live-test-cosmetic', 'cosmetic']]);
 });
 
 test('a whole match through the server', { timeout: 280000 }, async () => {
@@ -97,4 +106,9 @@ test('a whole match through the server', { timeout: 280000 }, async () => {
     assert.match(text, /R1[45]:/);
     assert.doesNotMatch(text, /error|problem/);
   } finally { await close(); }
+  const lines = logOf(log), last = lines.at(-1);
+  assert.equal(last.k, 'end'); assert.ok(!last.unfinished); assert.equal(last.log.errors, 0);
+  assert.ok(lines.filter((l) => l.k === 'fight').length >= 14);
+  assert.ok(!lines.some((l) => l.k === 'step' && l.src === 'human' && l.msg.t !== 'g.infoReady' && l.msg.t !== 'g.autoplay'), 'what autoplay did is not the person\'s');
+  console.log(`log: ${lines.length} lines, ${JSON.stringify(last.log)}`);
 });

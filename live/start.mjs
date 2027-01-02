@@ -18,7 +18,17 @@ const R = (p) => import(pathToFileURL(path.join(REPO, p)).href);
 /** startServer with the teammates' match module in every match host */
 export async function startWithTeammates(opts = {}) {
   const { startServer } = await R('server/index.js');
-  return startServer({ ...opts, matchHost: { ...opts.matchHost, matchModule: here('./match-module.mjs') } });
+  const srv = await startServer({ ...opts, matchHost: { ...opts.matchHost, matchModule: here('./match-module.mjs') } });
+  // the match log names the room's plugins; a match process is not told them
+  for (const h of [srv.lobby?.hosts, srv.lobby?.versionHosts]) if (typeof h?.create === 'function') {
+    const create = h.create.bind(h), of = (code) => { try { return (srv.lobby.rooms.get(code)?.content?.plugins || []).map(({ id, version, class: c }) => ({ id, version, class: c })); } catch { return null; } };
+    h.create = (cs, o) => {
+      const match = create(cs, o), post = match._post;
+      if (typeof post === 'function') match._post = function (x) { return post.call(this, x?.type === 'create' ? { ...x, opts: { ...x.opts, livePlugins: of(o.roomCode) } } : x); };
+      return match;
+    };
+  }
+  return srv;
 }
 if (main) {
   let fit = true;

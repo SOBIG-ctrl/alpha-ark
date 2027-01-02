@@ -172,5 +172,7 @@ export async function makeTeammates({ data, gen, nets, ops = null, onStep = null
   }
 
   return { strategy: defineBotStrategy({ id: 'alpha-ark', base: LEGACY_BOT, pickBand, pickCard, prepBegin, prepEnd }), diyChoice, snapshot, stateOf,
-    plays: (ps) => ps.isBot && (!ps.bandId || NETS.has(ps.bandId)) };
+    plays: (ps) => ps.isBot && (!ps.bandId || NETS.has(ps.bandId)),
+    /** for convert.mjs: the same candidates, tokens and teammate input for a match put together from a log */
+    tools: { B, C, TOK, V, DIY, econCands, score, fresh, snapshot, others } };
 }

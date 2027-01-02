@@ -7,7 +7,7 @@ const tryDo = (f) => { try { return okR(f()); } catch { return false; } };
 const dirOf = (p) => p.dir || 'RIGHT';
 
 const isBoss = (m, ps) => { const g = !m.wave && typeof m.bossGroupOf === 'function' ? m.bossGroupOf(ps) : null; return !!(g && g.wave); };
-function genState(m, ps, boss) {
+export function genState(m, ps, boss) {
   const gd = ps.gd || m.gd;
   const pieces = [];
   const diyRec = (id) => { const r = gd.chess(id); return r?.diyFor ? { rec: { bonds: r.bonds || [], position: r.position ?? null, canHitFly: !!r.canHitFly, rangeGrid: r.rangeGrid ?? null } } : null; };
@@ -69,7 +69,7 @@ function applyPlan(ps, plan, passes = 8) {
 }
 
 /** the seat's summons: one row per summon on the board, one per stack in the 整备区 / the overflow */
-function summonInfo(ps) {
+export function summonInfo(ps) {
   const out = [];
   for (const [k, p] of ps.board) if (p.kind === 'token') out.push({ uid: p.uid, id: p.id, own: p.ownerUid ?? null, n: 1, at: k, d: dirOf(p) });
   for (const [loc, row] of [['hand', ps.hand], ['temp', ps.temp]]) for (const p of row) if (p?.kind === 'token') out.push({ uid: p.uid, id: p.id, own: p.ownerUid ?? null, n: Math.max(1, p.count || 1), at: null, loc });
