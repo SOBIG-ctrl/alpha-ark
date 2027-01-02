@@ -1,5 +1,6 @@
 // Everything `node live/start.mjs` needs, on Windows, macOS or Linux (Node 22 or later, git):
 //   node live/setup.mjs [--art <folder of a web remake you already have> | --beside] [--no-art]
+//   node live/setup.mjs --no-game      only the placement model: the teammates play in a remake of your own (start.mjs --game)
 // 1. the web remake at the commit the teammates were tested on, in third_party/Stronghold-Protocol-r130 (a copy of its own)
 // 2. its npm packages    3. the author's placement model, in models/
 // 4. the art, and your plugins: copied from --art (that folder is only read); the art still missing is downloaded by the remake's
@@ -40,13 +41,16 @@ if (Number(process.versions.node.split('.')[0]) < 22) stop(`Node.js 22 or later 
 if (spawnSync('git', ['--version']).status !== 0) stop('git is needed: https://git-scm.com');
 if (own && !hasArt(art)) stop(`--art: ${art} is not a web remake with its art (public/assets, server/index.js)`);
 
-console.log('1/4 the web remake');
-if (!fs.existsSync(path.join(D, '.git'))) { fs.mkdirSync(D, { recursive: true }); run('git', ['init', '-q'], D); run('git', ['remote', 'add', 'origin', URL_], D); }
-if (head() !== COMMIT) { run('git', ['fetch', '-q', '--depth', '1', 'origin', COMMIT], D); run('git', ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--detach', 'FETCH_HEAD'], D); }
-if (head() !== COMMIT) stop(`the remake is at ${head()}, not ${COMMIT}`);
+const game = !args.includes('--no-game');
+if (game) {
+  console.log('1/4 the web remake');
+  if (!fs.existsSync(path.join(D, '.git'))) { fs.mkdirSync(D, { recursive: true }); run('git', ['init', '-q'], D); run('git', ['remote', 'add', 'origin', URL_], D); }
+  if (head() !== COMMIT) { run('git', ['fetch', '-q', '--depth', '1', 'origin', COMMIT], D); run('git', ['-c', 'advice.detachedHead=false', 'checkout', '-q', '--detach', 'FETCH_HEAD'], D); }
+  if (head() !== COMMIT) stop(`the remake is at ${head()}, not ${COMMIT}`);
 
-console.log('2/4 its packages');
-if (!fs.existsSync(path.join(D, 'node_modules', 'ws'))) run('npm', ['ci', '--no-audit', '--no-fund'], D);
+  console.log('2/4 its packages');
+  if (!fs.existsSync(path.join(D, 'node_modules', 'ws'))) run('npm', ['ci', '--no-audit', '--no-fund'], D);
+}
 
 console.log('3/4 the placement model');
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -57,7 +61,7 @@ if (!fs.existsSync(MODEL) || sha(fs.readFileSync(MODEL)) !== MODEL_SHA) {
   fs.mkdirSync(path.dirname(MODEL), { recursive: true }); fs.writeFileSync(MODEL, b);
 }
 
-if (args.includes('--no-art')) console.log('4/4 the art: skipped');
+if (!game || args.includes('--no-art')) console.log('4/4 the art: skipped');
 else {
   console.log('4/4 the art');
   if (art) {
@@ -70,4 +74,4 @@ else {
   }
   run('npm', ['run', 'setup', '--', '--no-local', '--no-scenes'], D);
 }
-console.log('\nReady:  node live/start.mjs   and open http://localhost:3000');
+console.log(game ? '\nReady:  node live/start.mjs --open' : '\nReady:  node live/start.mjs --game <your web remake> --check --open');
