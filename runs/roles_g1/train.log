@@ -11,3 +11,15 @@ iter 46 games 960 err 0 R 7.499 median 6.156 steps 186045 dead 0.000 fa 1.000 hi
 iter 46 band band_amedic seats 240 R 27.888 hcDmg 0.1835 faDmg 0.1933 steps 61996 pl 0.0023 vl 0.015 ev 0.147 ent 0.596 kl 0.0068 klBC 0.064 clip 0.070
 iter 46 band band_amiya seats 240 R 32.708 hcDmg 0.1891 faDmg 0.2016 steps 62999 pl 0.0017 vl 0.011 ev 0.115 ent 0.587 kl 0.0074 klBC 0.075 clip 0.069
 iter 46 band band_weakness seats 240 R 32.506 hcDmg 0.1870 faDmg 0.2052 steps 61050 pl -0.0013 vl 0.012 ev 0.133 ent 0.595 kl 0.0064 klBC 0.079 clip 0.070
+train_roles: {'band_amedic': 'guard', 'band_amiya': 'guard', 'band_weakness': 'guard'}, fixed ['band_bonus'], init runs/roles_f1; R = role score
+ppo_attn --coop-nets: start 47 mode mode_multi_abyss iters 49 games 240 (× 4 seats) jobs 4 dev cpu gpu_roll False bf16 False bands band_amedic band_amiya band_weakness coop reward × 30 hcDmg
+/home/user/alpha-ark/training/econ/full/attn/ppo_attn.py:383: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:208.)
+  T = lambda x: torch.from_numpy(np.ascontiguousarray(x))
+iter 47 games 960 err 0 R 7.469 median 6.128 steps 185854 dead 0.000 fa 1.000 hid 1.000 hc 0.988 tb 0.000 roll 1080s 1587s upd 507s
+iter 47 band band_amedic seats 240 R 27.045 hcDmg 0.1769 faDmg 0.1815 steps 62266 pl 0.0087 vl 0.016 ev 0.131 ent 0.606 kl 0.0275 klBC 0.086 clip 0.151
+iter 47 band band_amiya seats 240 R 32.258 hcDmg 0.1903 faDmg 0.2054 steps 62780 pl 0.0078 vl 0.011 ev 0.188 ent 0.577 kl 0.0334 klBC 0.104 clip 0.162
+iter 47 band band_weakness seats 240 R 32.344 hcDmg 0.1893 faDmg 0.2043 steps 60808 pl 0.0097 vl 0.011 ev 0.121 ent 0.593 kl 0.0283 klBC 0.127 clip 0.158
+iter 48 games 960 err 0 R 7.474 median 6.110 steps 185631 dead 0.000 fa 1.000 hid 1.000 hc 0.983 tb 0.000 roll 1101s 1583s upd 481s
+iter 48 band band_amedic seats 240 R 27.263 hcDmg 0.1646 faDmg 0.1717 steps 61275 pl 0.0038 vl 0.016 ev 0.148 ent 0.601 kl 0.0283 klBC 0.122 clip 0.151
+iter 48 band band_amiya seats 240 R 32.497 hcDmg 0.1813 faDmg 0.1938 steps 63301 pl 0.0053 vl 0.010 ev 0.166 ent 0.606 kl 0.0280 klBC 0.142 clip 0.160
+iter 48 band band_weakness seats 240 R 32.535 hcDmg 0.1941 faDmg 0.2111 steps 61055 pl 0.0142 vl 0.011 ev 0.165 ent 0.618 kl 0.0282 klBC 0.151 clip 0.152
