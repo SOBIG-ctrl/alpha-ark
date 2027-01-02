@@ -1,5 +1,5 @@
 // Start the web remake with our teammates on its AI seats:  node live/start.mjs   (then open http://localhost:3000)
-// Nothing of the remake is changed; its own `npm start` still runs it without them. PORT, SP_… and --room-code work as there.
+// --open opens the browser. Nothing of the remake is changed; its own `npm start` still runs it without them. PORT, SP_… and --room-code work as there.
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -15,5 +15,10 @@ export async function startWithTeammates(opts = {}) {
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const { roomCodeFromArgv } = await R('server/index.js'), { runMain } = await R('server/http/boot.js');
-  await runMain(() => startWithTeammates({ roomCode: roomCodeFromArgv() }));
+  const open = process.argv.includes('--open');
+  await runMain(async () => {
+    const srv = await startWithTeammates({ roomCode: roomCodeFromArgv() });
+    if (open) (await R('scripts/open-browser.mjs')).openBrowser(`http://localhost:${srv.port}`);
+    return srv;
+  });
 }

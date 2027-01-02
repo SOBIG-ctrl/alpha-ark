@@ -27,4 +27,8 @@ if (data.config?.version?.id === 'act3autochess@V3_1_2') {
     reportError(label, e) { say(`[${this.roomCode}] error ${label}: ${e?.stack || e}`); return super.reportError(label, e); }
   };
 }
-export const Match = Out;
+/** No time limit on 休整期, as in the player's own installs, also with several people in the room (one person's rooms never had
+ * one). LIVE_PREP_TIMED=1 keeps the game's. Only the timer of the prep itself: the battles and the drafts stay as they are. */
+export const Match = process.env.LIVE_PREP_TIMED === '1' ? Out : class extends Out {
+  constructor(...a) { super(...a); Object.defineProperty(this.gd, 'prepTime', { value: () => null }); }
+};

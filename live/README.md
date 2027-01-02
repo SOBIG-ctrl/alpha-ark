@@ -5,28 +5,31 @@
 
 非官方同人作品，僅限個人非商業使用。遊戲美術、音效與 `models/` 不會也不可以 commit。
 
-## 安裝（Windows、macOS、Linux 都一樣）
+## 安裝
 
-需要 [Node.js](https://nodejs.org) 22 以上和 [git](https://git-scm.com)。在專案資料夾裡執行：
+需要 [Node.js](https://nodejs.org) 22 以上和 [git](https://git-scm.com)。
+
+**Windows（雙擊）**：把 `建立或更新AI隊友版.bat` 放在其他 `Stronghold-Protocol-…` 資料夾旁邊，雙擊。它會：
+
+1. 在旁邊建立 `Stronghold-Protocol-AI`（這個專案加上它自己的一份複刻版）；已經有了就更新。
+2. 從旁邊的 `Stronghold-Protocol-dev`（沒有的話就用版本號最大的那份）複製美術、本機提取的素材和插件。**原本的資料夾只會被讀取。**
+3. 補下載缺的素材，然後啟動並打開瀏覽器。
+
+**其他系統，或想自己下指令**：
 
 ```bash
-node live/setup.mjs
+node live/setup.mjs --beside
 ```
 
-已經有一份下載好的複刻版，就把它的資料夾給 `--art`，美術素材會複製過來，只補下載缺的部分；**原本那份只會被讀取，不會被改動**：
-
-```bash
-node live/setup.mjs --art "複刻版資料夾的路徑"
-```
-
-中途斷掉就再執行一次，做完的步驟會跳過。沒有 `--art` 時約下載 720 MB。
+`--beside` 會找旁邊的複刻版；也可以用 `--art "資料夾"` 指定，兩個都不給就全部下載（約 720 MB）。中途斷掉就再執行一次。
+已經複製過的檔案不會再覆蓋：之後在別的版本更新了插件，要自己刪掉 `third_party/Stronghold-Protocol-r130/plugins/` 裡的舊檔再執行。
 
 ## 開始玩
 
-先關掉原本的複刻版（兩邊預設都用 3000 埠；要同時開就設定環境變數 `PORT`），再執行：
+先關掉其他版本的伺服器視窗（都用 3000 埠），再雙擊 `啟動AI隊友版.bat`，或執行：
 
 ```bash
-node live/start.mjs
+node live/start.mjs --open
 ```
 
 1. 開 <http://localhost:3000>，建立**同盟（多人）**房間：版本**規程 3.1.2**（預設）、難度**終極模擬**。
@@ -38,6 +41,8 @@ node live/start.mjs
 
 ## 已知的範圍
 
+- 休整期不限時，有其他真人在房間裡也一樣；設定環境變數 `LIVE_PREP_TIMED=1` 會改回遊戲的時限。
+- 外觀插件（時裝、主題）可以照常用。會改數值或規則的插件沒有測過。
 - 只在終極模擬、四人同盟練過；其他難度可以開，但沒有測過強弱。
 - 隊友用遊戲給 AI 席位的預設練度（潛能 6、練度 3），比訓練時高。`LIVE_OPS=trained` 會改回訓練時的練度。
 - 你按托管時，你的席位由遊戲內建的 AI 代打，不是我們的隊友。
@@ -46,7 +51,7 @@ node live/start.mjs
 
 | 指令 | 內容 |
 |---|---|
-| `node --test live/server.test.mjs` | 真的開伺服器、模擬一位玩家加三個 AI：到第一次整備、別的版本照常開房，以及打完整場（約兩分鐘） |
+| `node --test live/server.test.mjs` | 真的開伺服器、模擬一位玩家加三個 AI：到第一次整備、別的版本照常開房、兩位玩家加外觀插件，以及打完整場（約兩分鐘） |
 | `node live/play.mjs 1 73000001` | 四席都是我們的 AI 打一局：血量、被拒絕的動作、最慢的一步 |
 | `node live/parity.mjs <結果資料夾>` | 同一局和訓練用引擎逐步比對（需要先用 `sh_env` 產生，見檔頭） |
 
