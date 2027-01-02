@@ -1,0 +1,21 @@
+[package]
+name = "gen_wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The placement generator (engine/src/gen.rs, unchanged) as a WebAssembly module, so the game server needs Node only"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+half = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

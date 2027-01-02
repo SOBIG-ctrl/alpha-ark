@@ -26,3 +26,6 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+
+# the teammates in the web remake (live/)
+live/teammates.log
